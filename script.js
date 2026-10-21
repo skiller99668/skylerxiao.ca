@@ -265,11 +265,18 @@ clearTimeout(window.revealFailsafe);
     frag.appendChild(el);
   }
 
+  // Every fifth rule gets a second, heavier one on top, as the CSS ruling
+  // layers them — so the overlay matches it exactly at handover.
+  var MAJOR = 5;
   for (var x = 0; x <= pw; x += CELL) {
-    rule('v', 'left:' + x + 'px;top:0;height:' + ph + 'px', x / vw, ph);
+    var vcss = 'left:' + x + 'px;top:0;height:' + ph + 'px';
+    rule('v', vcss, x / vw, ph);
+    if ((x / CELL) % MAJOR === 0) rule('v major', vcss, x / vw, ph);
   }
   for (var y = 0; y <= ph; y += CELL) {
-    rule('h', 'top:' + y + 'px;left:0;width:' + pw + 'px', y / vh, pw);
+    var hcss = 'top:' + y + 'px;left:0;width:' + pw + 'px';
+    rule('h', hcss, y / vh, pw);
+    if ((y / CELL) % MAJOR === 0) rule('h major', hcss, y / vh, pw);
   }
 
   wrap.appendChild(frag);

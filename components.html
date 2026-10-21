@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Components — skylerxiao.ca</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#FBFBF9">
+  <meta name="theme-color" content="#1F4E8C">
   <link rel="icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,11 +36,11 @@
       border-radius: var(--radius); padding: 20px 22px; min-width: 0;
     }
     pre {
-      margin: 0; background: #14161A; color: #D7DBE0;
+      margin: 0; background: #10305A; color: #D7DBE0;
       border-radius: var(--radius); padding: 16px 18px;
       overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.65;
     }
-    pre .c { color: #7C8698; }
+    pre .c { color: #9AA9BF; }
     pre .t { color: #7FD1E8; }
     pre .a { color: #C3E88D; }
 
@@ -57,7 +57,7 @@
     .sw { display: flex; align-items: center; gap: 10px; font-size: 13px; }
     .sw i {
       width: 26px; height: 26px; border-radius: 4px;
-      border: 1px solid rgba(0,0,0,.12); flex: none;
+      border: 1px solid var(--rule); flex: none;
     }
     .sw code { font-family: var(--mono); font-size: 11px; color: var(--ink-3); display: block; }
     @media (max-width: 860px) { .cmp-grid { grid-template-columns: 1fr; } }
@@ -432,29 +432,29 @@
   <!-- TOKENS -->
   <section class="cmp" id="c-tokens">
     <p class="cmp-title">Tokens</p>
-    <p class="cmp-note">Change these in <code>style.css</code> and the whole site follows. If you restyle, re-check text contrast &mdash; the current values are all AA or better on the paper ground.</p>
+    <p class="cmp-note">Change these in <code>style.css</code> and the whole site follows. If you restyle, re-check text contrast &mdash; the current values are all AA or better on the blueprint ground, and the marker inks all keep white text at 4.9:1 or better. The swatches read the live tokens, so they can&rsquo;t drift from the stylesheet.</p>
     <div class="cmp-grid">
       <div class="demo">
         <div class="swatches">
-          <div class="sw"><i style="background:#FBFBF9"></i><span>Paper<code>--paper</code></span></div>
-          <div class="sw"><i style="background:#14161A"></i><span>Ink<code>--ink</code></span></div>
-          <div class="sw"><i style="background:#585F6B"></i><span>Ink 2<code>--ink-2</code></span></div>
-          <div class="sw"><i style="background:#6A7079"></i><span>Ink 3<code>--ink-3</code></span></div>
-          <div class="sw"><i style="background:#0E7490"></i><span>Trace<code>--trace</code></span></div>
-          <div class="sw"><i style="background:#DDF2B2"></i><span>Marker<code>--wash</code></span></div>
-          <div class="sw"><i style="background:#A8EBCF"></i><span>Waive<code>--brush-waive</code></span></div>
-          <div class="sw"><i style="background:#B3D0FA"></i><span>Subly<code>--brush-subly</code></span></div>
-          <div class="sw"><i style="background:#FAD79B"></i><span>Alarm clock<code>--brush-clock</code></span></div>
-          <div class="sw"><i style="background:#D9C7F5"></i><span>SnapTeX<code>--brush-tex</code></span></div>
-          <div class="sw"><i style="background:#DDE2DE"></i><span>Rule<code>--rule</code></span></div>
-          <div class="sw"><i style="background:#E7ECE8"></i><span>Grid<code>--grid</code></span></div>
+          <div class="sw"><i style="background:var(--paper)"></i><span>Paper<code>--paper</code></span></div>
+          <div class="sw"><i style="background:var(--ink)"></i><span>Ink<code>--ink</code></span></div>
+          <div class="sw"><i style="background:var(--ink-2)"></i><span>Ink 2<code>--ink-2</code></span></div>
+          <div class="sw"><i style="background:var(--ink-3)"></i><span>Ink 3<code>--ink-3</code></span></div>
+          <div class="sw"><i style="background:var(--trace)"></i><span>Trace<code>--trace</code></span></div>
+          <div class="sw"><i style="background:var(--wash)"></i><span>Marker<code>--wash</code></span></div>
+          <div class="sw"><i style="background:var(--brush-waive)"></i><span>Waive<code>--brush-waive</code></span></div>
+          <div class="sw"><i style="background:var(--brush-subly)"></i><span>Subly<code>--brush-subly</code></span></div>
+          <div class="sw"><i style="background:var(--brush-clock)"></i><span>Alarm clock<code>--brush-clock</code></span></div>
+          <div class="sw"><i style="background:var(--brush-tex)"></i><span>SnapTeX<code>--brush-tex</code></span></div>
+          <div class="sw"><i style="background:var(--rule)"></i><span>Rule<code>--rule</code></span></div>
+          <div class="sw"><i style="background:var(--grid-major)"></i><span>Grid<code>--grid</code></span></div>
         </div>
       </div>
 <pre><span class="c">/* style.css */</span>
-<span class="a">--paper</span>: #FBFBF9;   <span class="c">/* page ground   */</span>
-<span class="a">--ink</span>:   #14161A;   <span class="c">/* body text     */</span>
-<span class="a">--trace</span>: #0E7490;   <span class="c">/* accent        */</span>
-<span class="a">--wash</span>:  #DDF2B2;   <span class="c">/* marker        */</span>
+<span class="a">--paper</span>: #1F4E8C;   <span class="c">/* page ground   */</span>
+<span class="a">--ink</span>:   #F5F8FC;   <span class="c">/* body text     */</span>
+<span class="a">--trace</span>: #9CDDFF;   <span class="c">/* accent        */</span>
+<span class="a">--wash</span>:  #52741B;   <span class="c">/* marker        */</span>
 
 <span class="c">/* type + space scales live here too */</span>
 <span class="a">--t-base</span>: 1rem;

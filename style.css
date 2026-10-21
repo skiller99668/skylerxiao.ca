@@ -1,6 +1,6 @@
 /* ============================================================
-   skylerxiao.ca — "Quadrille"
-   Engineering-paper light theme.
+   skylerxiao.ca — "Blueprint"
+   White line work on blueprint blue.
 
    Everything visual is driven by the tokens in :root below.
    To restyle the whole site, change tokens — not components.
@@ -9,18 +9,25 @@
 :root {
   /* ── Colour ─────────────────────────────────────────────
      Contrast against --paper (all AA or better at body size):
-     --ink 17.8:1 · --ink-2 6.2:1 · --ink-3 4.8:1 · --trace 5.2:1 */
-  --paper:        #FBFBF9;   /* page ground                      */
-  --paper-raise:  #FFFFFF;   /* cards / raised surfaces          */
-  --grid:         #EAEEEB;   /* quadrille rule (texture only)    */
-  --ink:          #14161A;   /* primary text                     */
-  --ink-2:        #585F6B;   /* secondary text                   */
-  --ink-3:        #6A7079;   /* labels, captions, meta           */
-  --rule:         #DDE2DE;   /* hairlines, borders               */
-  --trace:        #0E7490;   /* accent: routing, links, primary  */
-  --trace-deep:   #0A5C73;   /* accent, pressed/hover            */
-  --wash:         #DDF2B2;   /* highlighter marker               */
-  --on-trace:     #FFFFFF;   /* text on --trace (5.4:1)          */
+     --ink 7.8:1 · --ink-2 6.0:1 · --ink-3 5.5:1 · --trace 5.6:1
+     On --paper-raise (tags, shots): --ink-2 5.0:1 · --ink-3 4.6:1 · --trace 4.7:1
+
+     A dark ground, so "deep" and "raise" run the other way from a
+     paper theme: hover goes lighter, and raised surfaces are a
+     lighter blue rather than a whiter one. */
+  --paper:        #1F4E8C;   /* page ground: blueprint blue      */
+  --paper-raise:  #275A9A;   /* cards / raised surfaces          */
+  --grid:         rgba(255, 255, 255, 0.08); /* fine ruling (texture only) */
+  --grid-major:   rgba(255, 255, 255, 0.13); /* every fifth line, over it */
+  --ink:          #F5F8FC;   /* primary text                     */
+  --ink-2:        #CFDCEC;   /* secondary text                   */
+  --ink-3:        #C2D3E8;   /* labels, captions, meta           */
+  --rule:         rgba(255, 255, 255, 0.24); /* hairlines, borders */
+  --trace:        #9CDDFF;   /* accent: routing, links, primary  */
+  --trace-deep:   #C4ECFF;   /* accent, pressed/hover            */
+  --wash:         #52741B;   /* default marker                   */
+  --on-trace:     #10305A;   /* text on --trace (8.9:1)          */
+  --shade:        rgba(0, 0, 0, 0.32);       /* neutral shadow on blue */
 
   /* ── Type ──────────────────────────────────────────────── */
   --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
@@ -72,25 +79,30 @@
 
   /* ── Per-project marker colours ─────────────────────────
      Sampled from each project's own interface where one exists
-     (Waive #2DA980, Subly #2563EB), then lightened to
-     highlighter strength so dark text stays readable on top.
-     The clock and SnapTeX have no site, so they take a colour
-     from their subject: LED-glow amber, syntax violet.        */
-  --brush-waive: #A8EBCF;   /* from Waive's emerald   */
-  --brush-subly: #B3D0FA;   /* from Subly's cobalt    */
-  --brush-clock: #FAD79B;   /* LED-display amber      */
-  --brush-tex:   #D9C7F5;   /* syntax-highlight violet */
-  --brush-mcgill:#F9C3C9;   /* McGill red #ED1B2F, lightened */
-  /* Five more, spaced around the wheel from the four above so nine
-     projects still read as nine distinct marks. All light: the marker
-     sits behind dark text. */
-  --brush-court:  #FBC4B0;  /* CourtIQ, basketball leather */
-  --brush-tail:   #B4E4E4;  /* Custom tail, terminal teal  */
-  --brush-site:   #DDF2B2;  /* this site's own highlighter */
-  --brush-hire:   #F3C6DA;  /* hiring system, rose         */
-  --brush-city:   #CBCDF5;  /* city data, periwinkle       */
+     (Waive #2DA980, Subly #2563EB). The clock and SnapTeX have no
+     site, so they take a colour from their subject: LED-glow
+     amber, syntax violet.
 
-  --pencil: #2F343D;        /* graphite for the margin doodles */
+     Marker on blueprint rather than highlighter on paper: a
+     pale highlight behind text only works with dark text on it,
+     and the text here is white. So these are deep, saturated
+     inks that keep white text at 4.9:1 or better and differ from
+     the blue by hue — the draw-in can wipe across the words with
+     no point where they go unreadable.                        */
+  --brush-waive: #137A5C;   /* from Waive's emerald   */
+  --brush-subly: #2E62D0;   /* from Subly's cobalt    */
+  --brush-clock: #A35A0B;   /* LED-display amber      */
+  --brush-tex:   #6E43B8;   /* syntax-highlight violet */
+  --brush-mcgill:#B02A3D;   /* McGill red #ED1B2F, deepened */
+  /* Five more, spaced around the wheel from the four above so nine
+     projects still read as nine distinct marks. */
+  --brush-court:  #B4471F;  /* CourtIQ, basketball leather */
+  --brush-tail:   #0E7480;  /* Custom tail, terminal teal  */
+  --brush-site:   #52741B;  /* this site's own marker      */
+  --brush-hire:   #A3306A;  /* hiring system, rose         */
+  --brush-city:   #4E50B8;  /* city data, periwinkle       */
+
+  --pencil: #FFFFFF;        /* chalk for the margin doodles */
 }
 
 /* ============================================================
@@ -112,8 +124,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ── The quadrille ───────────────────────────────────────────────────────
-   Texture only — never carries meaning.
+/* ── The ruling ──────────────────────────────────────────────────────────
+   Texture only — never carries meaning. Blueprint paper: a fine white rule
+   every square and a heavier one every fifth, the way drafting sheets are
+   printed. The heavy layer is drawn over the fine one, not instead of it,
+   and the draw-in overlay in script.js stacks the same two — so the two
+   match exactly at handover.
 
    On its own layer rather than on body's background, because it gets masked
    on arrival and masking body would take the content with it. Sits at -2:
@@ -132,8 +148,10 @@ body::before {
   pointer-events: none;
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
 }
 
 /* Ruled on line by line. The CSS ruling above is held back until the run is
@@ -167,6 +185,7 @@ body::before {
   transform-origin: 0 0;
   transition: transform var(--len, 600ms) linear var(--at, 0ms);
 }
+.grid-draw b.major { background: var(--grid-major); }
 .grid-draw b.v { width: 1px;  transform: scaleY(0); }
 .grid-draw b.h { height: 1px; transform: scaleX(0); }
 .grid-draw.on b.v,
@@ -268,14 +287,14 @@ img { max-width: 100%; height: auto; }
   transform: rotate(calc(var(--tilt) + var(--scroll, 0) * var(--spin) * 1deg));
   transition: opacity var(--dur) var(--ease);
 }
-/* The one filled shape in the set: a highlighter swipe laid under a mark.
-   First child, so it paints behind the strokes, and multiplied so the pen
-   still reads through it the way real marker over ink does. Only the marks
-   the generator picked carry one — see the --brush block below. */
+/* The one filled shape in the set: a marker swipe laid under a mark. First
+   child, so it paints behind the strokes. Plain paint, not multiplied: on
+   blue, multiplying a deep ink takes it to near black, and the chalk line
+   reads over a solid swipe anyway. Only the marks the generator picked
+   carry one — see the --brush block below. */
 .doodle .hl {
   fill: var(--brush, var(--wash));
   stroke: none;
-  mix-blend-mode: multiply;
 }
 /* Opacity on the doodle dims the whole group, swipe included, and at 0.72 a
    highlighter tint that is already pale barely registers. Marked-up ones sit
@@ -334,9 +353,10 @@ img { max-width: 100%; height: auto; }
    column, so the ones carrying --tuck pass under the text rather than
    over it. Those wholly behind it (.doodle--under) drop below even the
    in-column set: a hatched blob behind the bio read heavier than the text
-   over it even at 0.24. */
+   over it even at 0.24, and on blueprint the chalk is the same white as the
+   text, so it competes more than graphite did. */
 .doodles--margin { z-index: -2; }
-.doodles--margin .doodle--under { opacity: 0.2; }
+.doodles--margin .doodle--under { opacity: 0.14; }
 .doodle--01 { top:  1.8%; right: var(--edge); --f: 0.49; --size:  52px; --tilt:  23deg; --spin: -0.54; }
 .doodle--02 { top:  7.9%; right: var(--edge); --f: 0.00; --size: 149px; --tilt: -27deg; --spin: -0.34; --tuck: 435px; }
 .doodle--03 { top: 15.2%; right: var(--edge); --f: 0.09; --size:  84px; --tilt: -18deg; --spin: -0.37; }
@@ -465,7 +485,7 @@ img { max-width: 100%; height: auto; }
    ============================================================ */
 .nav {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(251, 251, 249, 0.85);
+  background: rgba(31, 78, 140, 0.85);   /* --paper at 85% */
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--rule);
@@ -507,7 +527,7 @@ img { max-width: 100%; height: auto; }
   transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 .nav-icon .icon { width: 17px; height: 17px; }
-.nav-icon:hover { color: var(--trace); background: rgba(14, 116, 144, 0.07); }
+.nav-icon:hover { color: var(--trace); background: rgba(156, 221, 255, 0.12); }
 
 /* ============================================================
    Brush — the page's signature mark.
@@ -517,8 +537,10 @@ img { max-width: 100%; height: auto; }
    clean element. Hover lays down a second, shorter pass, the way
    going over a line twice with a real marker does.
 
-   `mix-blend-mode: multiply` lets overlapping ink darken instead
-   of stacking flatly.
+   The first pass is plain paint — on blue, multiply would sink a
+   deep ink to black. The second keeps multiply, so going over a
+   word twice still darkens where the passes overlap, and only
+   ever pushes the white text's contrast up.
    ============================================================ */
 .brush-mark, .mark {
   position: relative;
@@ -535,7 +557,6 @@ img { max-width: 100%; height: auto; }
     position: absolute;
     inset: 0 -5px;             /* ink runs slightly past the text, as marker does */
     z-index: -1; pointer-events: none;
-    mix-blend-mode: multiply;
     background-color: var(--brush);
   }
   .brush-mark::before, .mark::before {
@@ -546,6 +567,7 @@ img { max-width: 100%; height: auto; }
   .brush-mark::after, .mark::after {
     -webkit-mask: var(--swipe-2) center / 100% 100% no-repeat;
             mask: var(--swipe-2) center / 100% 100% no-repeat;
+    mix-blend-mode: multiply;
     opacity: 0; transition: opacity var(--dur) var(--ease);
   }
 }
@@ -1111,7 +1133,7 @@ main { position: relative; }
   width: 268px; aspect-ratio: 16 / 10;
   object-fit: cover; background: var(--paper-raise);
   border: 1px solid var(--rule); border-radius: 3px;
-  box-shadow: 0 6px 22px rgba(20, 22, 26, 0.13), 0 2px 6px rgba(20, 22, 26, 0.07);
+  box-shadow: 0 8px 26px var(--shade), 0 2px 6px rgba(0, 0, 0, 0.2);
   opacity: 0; pointer-events: none;
   /* JS only writes --x/--y, so the transform stays owned by CSS and an
      inline style can't clobber it. Position isn't transitioned — the card

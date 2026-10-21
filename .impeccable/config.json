@@ -11,6 +11,24 @@
         ],
         "createdAt": "2026-08-25T21:55:56.519Z",
         "reason": "Quadrille engineering-paper ground is the named design system; user commissioned the grid draw-in animation for it"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-10-21T19:17:18.319Z",
+        "reason": "User asked for blueprint grid paper as the site background (2026-10-21); the grid is the design system, as already recorded for style.css"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "components.html"
+        ],
+        "createdAt": "2026-10-21T19:17:18.858Z",
+        "reason": "User asked for blueprint grid paper as the site background (2026-10-21); the grid is the design system, as already recorded for style.css"
       }
     ]
   }

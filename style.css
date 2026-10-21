@@ -25,14 +25,18 @@
   --rule:         rgba(255, 255, 255, 0.24); /* hairlines, borders */
   --trace:        #9CDDFF;   /* accent: routing, links, primary  */
   --trace-deep:   #C4ECFF;   /* accent, pressed/hover            */
-  --wash:         #52741B;   /* default marker                   */
+  --wash:         #297483;   /* default marker: blueprint teal   */
   --on-trace:     #10305A;   /* text on --trace (8.9:1)          */
   --shade:        rgba(0, 0, 0, 0.32);       /* neutral shadow on blue */
 
   /* ── Type ──────────────────────────────────────────────── */
-  --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
-  --body:    'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
-  --mono:    'JetBrains Mono', ui-monospace, Consolas, monospace;
+  /* Drafting-office lettering. The display face is a DIN-style semi
+     condensed — the lettering of title blocks and plan labels — and the
+     body and labels are IBM Plex, a family drawn for engineering, so the
+     prose and the mono share one set of proportions. */
+  --display: 'Barlow Semi Condensed', 'Arial Narrow', 'Segoe UI', system-ui, sans-serif;
+  --body:    'IBM Plex Sans', -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --mono:    'IBM Plex Mono', ui-monospace, Consolas, monospace;
 
   --t-xs:   0.688rem;   /* 11px — mono labels          */
   --t-sm:   0.813rem;   /* 13px — captions, tags       */
@@ -40,7 +44,7 @@
   --t-base: 1rem;       /* 16px — body                 */
   --t-lg:   1.25rem;    /* 20px — lede, card titles    */
   --t-xl:   1.625rem;   /* 26px — sub-headings         */
-  --t-2xl:  clamp(2.6rem, 7vw, 4.6rem);  /* display    */
+  --t-2xl:  clamp(2.9rem, 8vw, 5.2rem);  /* display — condensed, so set larger */
 
   /* ── Space ─────────────────────────────────────────────── */
   --s-1: 4px;   --s-2: 8px;   --s-3: 12px;  --s-4: 16px;
@@ -77,32 +81,34 @@
 
   --brush: var(--wash);   /* default marker colour; override per element */
 
-  /* ── Per-project marker colours ─────────────────────────
-     Sampled from each project's own interface where one exists
-     (Waive #2DA980, Subly #2563EB). The clock and SnapTeX have no
-     site, so they take a colour from their subject: LED-glow
-     amber, syntax violet.
+  /* ── Marker colours ─────────────────────────────────────
+     Marker on blueprint rather than highlighter on paper: a pale
+     highlight only works under dark text, and the text here is
+     white. So these are inks a step lighter than the paper, all
+     at the same lightness — white text sits on every one at
+     exactly 5.0:1, and the draw-in can wipe across the words
+     with no point where they go unreadable.
 
-     Marker on blueprint rather than highlighter on paper: a
-     pale highlight behind text only works with dark text on it,
-     and the text here is white. So these are deep, saturated
-     inks that keep white text at 4.9:1 or better and differ from
-     the blue by hue — the draw-in can wipe across the words with
-     no point where they go unreadable.                        */
-  --brush-waive: #137A5C;   /* from Waive's emerald   */
-  --brush-subly: #2E62D0;   /* from Subly's cobalt    */
-  --brush-clock: #A35A0B;   /* LED-display amber      */
-  --brush-tex:   #6E43B8;   /* syntax-highlight violet */
-  --brush-mcgill:#B02A3D;   /* McGill red #ED1B2F, deepened */
-  /* Five more, spaced around the wheel from the four above so nine
-     projects still read as nine distinct marks. */
-  --brush-court:  #B4471F;  /* CourtIQ, basketball leather */
-  --brush-tail:   #0E7480;  /* Custom tail, terminal teal  */
-  --brush-site:   #52741B;  /* this site's own marker      */
-  --brush-hire:   #A3306A;  /* hiring system, rose         */
-  --brush-city:   #4E50B8;  /* city data, periwinkle       */
+     One family, not a rainbow: every hue is cool, from sea green
+     round through teal and cyan to cobalt, indigo and violet, at a
+     muted 44–52% saturation, the range a drafting office would
+     have on its desk. They keep clear of the paper's own hue
+     (~214°) so each band still reads as ink, not as a lighter
+     patch of paper. Where a project has a colour of its own it
+     sets the end of the range it lands in — Waive's emerald,
+     Subly's cobalt, SnapTeX's syntax violet.                  */
+  --brush-court:  #267950;  /* 150° sea green   */
+  --brush-waive:  #267862;  /* 164° emerald     */
+  --brush-tail:   #257674;  /* 178° teal        */
+  --brush-site:   #297483;  /* 190° = --wash    */
+  --brush-clock:  #2F7293;  /* 200° cerulean    */
+  --brush-subly:  #4F63C7;  /* 230° cobalt      */
+  --brush-city:   #645CCC;  /* 244° periwinkle  */
+  --brush-tex:    #7855C9;  /* 258° indigo      */
+  --brush-mcgill: #8B4EC1;  /* 272° violet      */
+  --brush-hire:   #9D45B3;  /* 288° plum        */
 
-  --pencil: #FFFFFF;        /* chalk for the margin doodles */
+  --pencil: #EEF6FF;        /* soft white chalk for the doodles */
 }
 
 /* ============================================================
@@ -287,19 +293,20 @@ img { max-width: 100%; height: auto; }
   transform: rotate(calc(var(--tilt) + var(--scroll, 0) * var(--spin) * 1deg));
   transition: opacity var(--dur) var(--ease);
 }
-/* The one filled shape in the set: a marker swipe laid under a mark. First
-   child, so it paints behind the strokes. Plain paint, not multiplied: on
-   blue, multiplying a deep ink takes it to near black, and the chalk line
-   reads over a solid swipe anyway. Only the marks the generator picked
-   carry one — see the --brush block below. */
+/* The one filled shape in the set: a swipe laid under a mark. First child,
+   so it paints behind the strokes. On blueprint it is chalk too — a soft
+   white rub, not a coloured marker — so every doodle on the page is the one
+   light white and the marker inks stay with the words they mark. The
+   --brush values the generator still assigns per doodle go unused here.
+   Only the marks the generator picked carry one. */
 .doodle .hl {
-  fill: var(--brush, var(--wash));
+  fill: var(--pencil);
+  fill-opacity: 0.32;
   stroke: none;
 }
-/* Opacity on the doodle dims the whole group, swipe included, and at 0.72 a
-   highlighter tint that is already pale barely registers. Marked-up ones sit
-   a step stronger so the colour actually reads. */
-.doodle--lit { opacity: 0.62; }
+/* Same strength as the rest: with the colour gone there is nothing that
+   needs the extra push to read. */
+.doodle--lit { opacity: 0.5; }
 
 .doodle use {
   fill: none;                /* these are lines, never figures */
@@ -422,8 +429,8 @@ img { max-width: 100%; height: auto; }
    already carries the phone. */
 .doodles--in .doodle { opacity: 0.28; }
 
-/* The hand-placed marks that carry a highlighter, matching the generated
-   ones above. Different brushes so the colour never looks systematic. */
+/* The hand-placed marks that carry a swipe, matching the generated ones
+   above. Their brushes only matter if the swipes go back to colour. */
 .doodle--h1 { --brush: var(--brush-clock); }
 .doodle--h3 { --brush: var(--brush-mcgill); }
 .doodle--h4 { --brush: var(--brush-waive); }
@@ -726,7 +733,7 @@ main { position: relative; }
 
 .hero h1 {
   font-family: var(--display); font-weight: 800; font-size: var(--t-2xl);
-  line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 var(--s-5);
+  line-height: 1.02; letter-spacing: -0.005em; margin: 0 0 var(--s-5);
   text-wrap: balance;
 }
 /* Both measures stop short of the hero's bottom-right corner, which is
@@ -1253,7 +1260,7 @@ main { position: relative; }
 .case h1 {
   font-family: var(--display); font-weight: 800;
   font-size: clamp(2.1rem, 5.5vw, 3.2rem); line-height: 1.05;
-  letter-spacing: -0.035em; margin: 0 0 var(--s-3); text-wrap: balance;
+  letter-spacing: -0.005em; margin: 0 0 var(--s-3); text-wrap: balance;
 }
 .case-tagline {
   font-size: var(--t-lg); color: var(--ink-2);

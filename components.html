@@ -64,6 +64,24 @@
   </style>
 </head>
 <body>
+<!-- The cyanotype filter, copied from index.html so the photo and logo
+     examples below print the same way they do on the page. -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <filter id="cyanotype" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="1.15" intercept="-0.07"/>
+      <feFuncG type="linear" slope="1.15" intercept="-0.07"/>
+      <feFuncB type="linear" slope="1.15" intercept="-0.07"/>
+    </feComponentTransfer>
+    <feColorMatrix type="matrix" values="0.185 0.622 0.063 0 0.06  0.164 0.551 0.056 0 0.19  0.138 0.465 0.047 0 0.35  0 0 0 1 0"/>
+  </filter>
+  <filter id="cyanotype-mark" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="1.15" intercept="-0.07"/>
+    </feComponentTransfer>
+    <feColorMatrix type="matrix" values="0.87 0 0 0 0.06  0.77 0 0 0 0.19  0.65 0 0 0 0.35  0 0 0 1 0"/>
+  </filter>
+</svg>
 
 <div class="doc">
 

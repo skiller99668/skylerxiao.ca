@@ -25,7 +25,7 @@
   <meta property="og:url" content="https://skylerxiao.ca/">
   <meta property="og:title" content="Skyler Xiao — Electrical Engineering @ McGill">
   <meta property="og:description" content="Electrical Engineering student at McGill University building software, embedded systems, and data tools.">
-  <meta property="og:image" content="https://skylerxiao.ca/og-image.png">
+  <meta property="og:image" content="https://skylerxiao.ca/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Skyler Xiao — Electrical Engineering at McGill University">
@@ -33,7 +33,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Skyler Xiao — Electrical Engineering @ McGill">
   <meta name="twitter:description" content="Electrical Engineering student at McGill University building software, embedded systems, and data tools.">
-  <meta name="twitter:image" content="https://skylerxiao.ca/og-image.png">
+  <meta name="twitter:image" content="https://skylerxiao.ca/og-image.jpg">
 
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -91,6 +91,30 @@
   <filter id="boil-3" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="31" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+
+  <!-- Cyanotype. Photos and logos printed the way a blueprint is: one ink.
+       A touch of contrast first, then each pixel's luminance is laid along
+       the paper's own ramp — black to #10305A, the deepest navy on the page,
+       white to #EDF5FF — so a photo sits in the sheet instead of on it. -->
+  <filter id="cyanotype" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="1.15" intercept="-0.07"/>
+      <feFuncG type="linear" slope="1.15" intercept="-0.07"/>
+      <feFuncB type="linear" slope="1.15" intercept="-0.07"/>
+    </feComponentTransfer>
+    <feColorMatrix type="matrix" values="0.185 0.622 0.063 0 0.06  0.164 0.551 0.056 0 0.19  0.138 0.465 0.047 0 0.35  0 0 0 1 0"/>
+  </filter>
+  <!-- The same ramp for logos, read off the red channel instead of luminance.
+       A logo is a flat colour on white, and some sit almost exactly as bright
+       as the white — FlyRankAI's green "y" all but vanished. Red separates
+       every mark here from its ground: green, blue and black go dark, white
+       and gold stay light. -->
+  <filter id="cyanotype-mark" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="1.15" intercept="-0.07"/>
+    </feComponentTransfer>
+    <feColorMatrix type="matrix" values="0.87 0 0 0 0.06  0.77 0 0 0 0.19  0.65 0 0 0 0.35  0 0 0 1 0"/>
   </filter>
 
   <symbol id="i-github" viewBox="0 0 24 24">
@@ -770,7 +794,16 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <span>&copy; 2026 Skyler Xiao</span>
+    <!-- A drawing title block: the labelled box every sheet carries in its
+         bottom-right corner. Fields, not decoration — each cell is true. -->
+    <dl class="title-block">
+      <div class="tb-title"><dt>Title</dt><dd>Skyler Xiao — Portfolio</dd></div>
+      <div><dt>Drawn by</dt><dd>S. Xiao</dd></div>
+      <div><dt>Date</dt><dd>2026</dd></div>
+      <div class="tb-wide"><dt>Method</dt><dd>Built by hand — HTML, CSS &amp; JavaScript</dd></div>
+      <div><dt>Scale</dt><dd>NTS</dd></div>
+      <div><dt>Rights</dt><dd>&copy; 2026 Skyler Xiao</dd></div>
+    </dl>
   </div>
 </footer>
 

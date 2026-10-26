@@ -25,7 +25,6 @@
   --rule:         rgba(255, 255, 255, 0.24); /* hairlines, borders */
   --trace:        #9CDDFF;   /* accent: routing, links, primary  */
   --trace-deep:   #C4ECFF;   /* accent, pressed/hover            */
-  --wash:         #297483;   /* default marker: blueprint teal   */
   --on-trace:     #10305A;   /* text on --trace (8.9:1)          */
   --shade:        rgba(0, 0, 0, 0.32);       /* neutral shadow on blue */
 
@@ -68,9 +67,9 @@
   --ease-draw: cubic-bezier(0.33, 0.12, 0.3, 1);
 
   /* ── Brush swipes ───────────────────────────────────────
-     The signature mark. These are *shapes*, not colours: they
-     are used as masks, so the colour comes from --brush and any
-     element can carry any colour with one variable.
+     The signature mark. These are *shapes*, not fills: they are
+     used as masks, so whatever is painted underneath — here, the
+     hatching below — takes the swipe's ragged outline.
 
      Two passes — a full swipe, and a shorter second pass that
      fades in on hover, the way going over a line twice does.
@@ -79,34 +78,16 @@
   --swipe-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M3 24C10 12 22 9 40 8 78 5 116 14 150 8c20-3.5 36 2 47-4L192 48c-14 9-36 2-58 4.5-33 3.7-72-3-99 1-14 2-24 1-26 3.5Z'/%3E%3C/svg%3E");
   --swipe-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M14 20C40 16 70 22 100 17 128 12.5 156 20 186 15L184 42c-26 5-58-1-88 2.5-26 3-52-1-70 2.5Z'/%3E%3C/svg%3E");
 
-  --brush: var(--wash);   /* default marker colour; override per element */
-
-  /* ── Marker colours ─────────────────────────────────────
-     Marker on blueprint rather than highlighter on paper: a pale
-     highlight only works under dark text, and the text here is
-     white. So these are inks a step lighter than the paper, all
-     at the same lightness — white text sits on every one at
-     exactly 5.0:1, and the draw-in can wipe across the words
-     with no point where they go unreadable.
-
-     One family, not a rainbow: every hue is cool, from sea green
-     round through teal and cyan to cobalt, indigo and violet, at a
-     muted 44–52% saturation, the range a drafting office would
-     have on its desk. They keep clear of the paper's own hue
-     (~214°) so each band still reads as ink, not as a lighter
-     patch of paper. Where a project has a colour of its own it
-     sets the end of the range it lands in — Waive's emerald,
-     Subly's cobalt, SnapTeX's syntax violet.                  */
-  --brush-court:  #267950;  /* 150° sea green   */
-  --brush-waive:  #267862;  /* 164° emerald     */
-  --brush-tail:   #257674;  /* 178° teal        */
-  --brush-site:   #297483;  /* 190° = --wash    */
-  --brush-clock:  #2F7293;  /* 200° cerulean    */
-  --brush-subly:  #4F63C7;  /* 230° cobalt      */
-  --brush-city:   #645CCC;  /* 244° periwinkle  */
-  --brush-tex:    #7855C9;  /* 258° indigo      */
-  --brush-mcgill: #8B4EC1;  /* 272° violet      */
-  --brush-hire:   #9D45B3;  /* 288° plum        */
+  /* ── Marks ──────────────────────────────────────────────
+     A blueprint has no highlighter. What a draughtsman does to
+     pick out an area is hatch it, so that is what a mark is here:
+     fine white hatching over a faint wash of the accent cyan, cut
+     to the swipe's shape. No colour of its own, so nothing on the
+     sheet clashes with the blue — a coloured band per project did.
+     White text on the wash is 5.8:1; the hatch lines are 1px in
+     every 5, too thin to break a letter up. */
+  --mark-wash:  rgba(156, 221, 255, 0.14);
+  --mark-hatch: rgba(255, 255, 255, 0.22);
 
   --pencil: #EEF6FF;        /* soft white chalk for the doodles */
 }
@@ -336,9 +317,7 @@ img { max-width: 100%; height: auto; }
 /* The one filled shape in the set: a swipe laid under a mark. First child,
    so it paints behind the strokes. On blueprint it is chalk too — a soft
    white rub, not a coloured marker — so every doodle on the page is the one
-   light white and the marker inks stay with the words they mark. The
-   --brush values the generator still assigns per doodle go unused here.
-   Only the marks the generator picked carry one. */
+   light white. Only the marks the generator picked carry one. */
 .doodle .hl {
   fill: var(--pencil);
   fill-opacity: 0.32;
@@ -438,19 +417,6 @@ img { max-width: 100%; height: auto; }
 .doodle--32 { top: 61.9%; right: var(--edge); --f: 0.00; --size:  54px; --tilt:   9deg; --spin:  0.57; --tuck: 355px; }
 .doodle--33 { top:   68%; right: var(--edge); --f: 0.00; --size:  61px; --tilt:  28deg; --spin: -0.36; --tuck: 195px; }
 .doodle--34 { top: 81.7%; left: var(--edge); --f: 0.00; --size:  57px; --tilt: -29deg; --spin: -0.57; --tuck: 440px; }
-.doodle--03 { --brush: var(--wash); }
-.doodle--06 { --brush: var(--brush-clock); }
-.doodle--11 { --brush: var(--brush-subly); }
-.doodle--12 { --brush: var(--brush-waive); }
-.doodle--14 { --brush: var(--brush-waive); }
-.doodle--19 { --brush: var(--wash); }
-.doodle--21 { --brush: var(--brush-clock); }
-.doodle--22 { --brush: var(--wash); }
-.doodle--23 { --brush: var(--brush-tex); }
-.doodle--24 { --brush: var(--brush-subly); }
-.doodle--28 { --brush: var(--brush-tex); }
-.doodle--30 { --brush: var(--brush-waive); }
-.doodle--34 { --brush: var(--brush-subly); }
 
 /* ── In the content column ───────────────────────────────────────────────
    Measuring the clearance around every text and image box says the column
@@ -469,16 +435,6 @@ img { max-width: 100%; height: auto; }
    already carries the phone. */
 .doodles--in .doodle { opacity: 0.28; }
 
-/* The hand-placed marks that carry a swipe, matching the generated ones
-   above. Their brushes only matter if the swipes go back to colour. */
-.doodle--h1 { --brush: var(--brush-clock); }
-.doodle--h3 { --brush: var(--brush-mcgill); }
-.doodle--h4 { --brush: var(--brush-waive); }
-.doodle--p1 { --brush: var(--brush-tex); }
-.doodle--p2 { --brush: var(--brush-subly); }
-.doodle--a2 { --brush: var(--wash); }
-.doodle--g1 { --brush: var(--brush-clock); }
-.doodle--c1 { --brush: var(--brush-waive); }
 .doodles--in, .doodles--hero { z-index: -1; }
 
 .doodle--p1 { top:  4.5%; left: 4.5%; --size: 58px; --tilt: -16deg; --spin:  0.47; }
@@ -579,42 +535,42 @@ img { max-width: 100%; height: auto; }
 /* ============================================================
    Brush — the page's signature mark.
 
-   One marker swipe, drawn as SVG with deliberately uneven edges
-   and carried as a background image so the markup stays a single
-   clean element. Hover lays down a second, shorter pass, the way
-   going over a line twice with a real marker does.
+   One swipe, drawn as SVG with deliberately uneven edges and used
+   as a mask so the markup stays a single clean element. What fills
+   it is hatching, not colour — see --mark-wash in :root.
 
-   The first pass is plain paint — on blue, multiply would sink a
-   deep ink to black. The second keeps multiply, so going over a
-   word twice still darkens where the passes overlap, and only
-   ever pushes the white text's contrast up.
+   Hover lays down a second, shorter pass hatched the other way,
+   so going over a word twice cross-hatches it, the way a
+   draughtsman darkens an area he means you to look at.
    ============================================================ */
 .brush-mark, .mark {
   position: relative;
   isolation: isolate;          /* keeps the z-index:-1 ink inside */
 }
 
-/* The ink itself. Masked, so --brush alone decides the colour.
-   Guarded by @supports: without mask support these would paint as
-   plain rectangles, so they simply don't render instead. */
+/* The hatching itself, cut to the swipe. Guarded by @supports: without
+   mask support these would paint as plain rectangles, so they simply
+   don't render instead. */
 @supports ((-webkit-mask-image: url("#m")) or (mask-image: url("#m"))) {
   .brush-mark::before, .mark::before,
   .brush-mark::after,  .mark::after {
     content: "";
     position: absolute;
-    inset: 0 -5px;             /* ink runs slightly past the text, as marker does */
+    inset: 0 -5px;             /* runs slightly past the text, as a hand does */
     z-index: -1; pointer-events: none;
-    background-color: var(--brush);
   }
   .brush-mark::before, .mark::before {
+    background:
+      repeating-linear-gradient(-45deg, var(--mark-hatch) 0 1px, transparent 1px 5px),
+      var(--mark-wash);
     -webkit-mask: var(--swipe-1) center / 100% 100% no-repeat;
             mask: var(--swipe-1) center / 100% 100% no-repeat;
   }
-  /* Second pass — overlapping ink multiplies darker, as real marker does. */
+  /* Second pass — hatched across the first, so the overlap cross-hatches. */
   .brush-mark::after, .mark::after {
+    background: repeating-linear-gradient(45deg, var(--mark-hatch) 0 1px, transparent 1px 5px);
     -webkit-mask: var(--swipe-2) center / 100% 100% no-repeat;
             mask: var(--swipe-2) center / 100% 100% no-repeat;
-    mix-blend-mode: multiply;
     opacity: 0; transition: opacity var(--dur) var(--ease);
   }
 }
@@ -857,30 +813,13 @@ main { position: relative; }
   width: var(--tl-logo); height: var(--tl-logo);
   border-radius: 50%; object-fit: cover;
   background: var(--paper);
-  filter: url(#cyanotype-mark);        /* printed in the sheet's one ink... */
-  transition: transform var(--dur) var(--ease);
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--rule);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 .tl-head:hover .tl-logo {
   transform: scale(1.07);
-  filter: none;                        /* ...and in its own colours on hover */
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--trace);
 }
-/* The ring that cuts the logo out of the trace. On the row rather than on
-   the logo's own box-shadow: the logo is filtered, and a filter takes every
-   pixel the element paints with it — a paper-coloured shadow came out a
-   grey-blue that no longer matched the paper. Out here it is untouched. */
-.tl-head::before {
-  content: "";
-  position: absolute; z-index: 0;
-  left: calc(var(--gutter) * -1); top: 50%;
-  width: calc(var(--tl-logo) + 10px); height: calc(var(--tl-logo) + 10px);
-  margin-left: calc((var(--tl-logo) + 10px) / -2);
-  margin-top: calc((var(--tl-logo) + 10px) / -2);
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: 0 0 0 1px var(--rule);
-  transition: box-shadow var(--dur) var(--ease);
-}
-.tl-head:hover::before { box-shadow: 0 0 0 1px var(--trace); }
 
 .tl-role {
   grid-area: role;
@@ -929,7 +868,6 @@ main { position: relative; }
       "logo org  when chev";
   }
   .tl-logo { position: static; grid-area: logo; margin: 0; }
-  .tl-head::before { display: none; }  /* off the trace, so nothing to cut out of */
   .tl-body { padding-left: calc(var(--tl-logo) + var(--tl-gap)); }
 }
 
@@ -1260,13 +1198,9 @@ main { position: relative; }
   border-radius: 2px;
   background: var(--paper-raise);
 }
-/* Printed as cyanotypes — the process a blueprint is — so six photos in
-   six palettes sit in the sheet's one ink instead of fighting it. Hover
-   develops the one under the cursor back into full colour. */
 .gallery img {
   display: block; width: 100%; height: 100%;
   object-fit: cover;
-  filter: url(#cyanotype);
   transition: transform 0.6s var(--ease);
 }
 .gallery figcaption {
@@ -1293,7 +1227,7 @@ main { position: relative; }
 
 /* The one movement: a slow push into the photo, inside its tile's edges. */
 @media (hover: hover) {
-  .gallery figure:hover img { transform: scale(1.04); filter: none; }
+  .gallery figure:hover img { transform: scale(1.04); }
 }
 @media (prefers-reduced-motion: reduce) {
   .gallery img { transition: none; }

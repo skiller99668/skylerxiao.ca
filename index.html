@@ -93,30 +93,6 @@
     <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
 
-  <!-- Cyanotype. Photos and logos printed the way a blueprint is: one ink.
-       A touch of contrast first, then each pixel's luminance is laid along
-       the paper's own ramp — black to #10305A, the deepest navy on the page,
-       white to #EDF5FF — so a photo sits in the sheet instead of on it. -->
-  <filter id="cyanotype" color-interpolation-filters="sRGB">
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="1.15" intercept="-0.07"/>
-      <feFuncG type="linear" slope="1.15" intercept="-0.07"/>
-      <feFuncB type="linear" slope="1.15" intercept="-0.07"/>
-    </feComponentTransfer>
-    <feColorMatrix type="matrix" values="0.185 0.622 0.063 0 0.06  0.164 0.551 0.056 0 0.19  0.138 0.465 0.047 0 0.35  0 0 0 1 0"/>
-  </filter>
-  <!-- The same ramp for logos, read off the red channel instead of luminance.
-       A logo is a flat colour on white, and some sit almost exactly as bright
-       as the white — FlyRankAI's green "y" all but vanished. Red separates
-       every mark here from its ground: green, blue and black go dark, white
-       and gold stay light. -->
-  <filter id="cyanotype-mark" color-interpolation-filters="sRGB">
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="1.15" intercept="-0.07"/>
-    </feComponentTransfer>
-    <feColorMatrix type="matrix" values="0.87 0 0 0 0.06  0.77 0 0 0 0.19  0.65 0 0 0 0.35  0 0 0 1 0"/>
-  </filter>
-
   <symbol id="i-github" viewBox="0 0 24 24">
     <path fill="currentColor" stroke="none" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.42-4.03-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.19.7.8.58A12 12 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
   </symbol>
@@ -320,7 +296,7 @@
       <p class="hero-eyebrow">Electrical Engineering ·
         <a href="https://coursecatalogue.mcgill.ca/archive/2025-2026/en/undergraduate/engineering/programs/electrical-computer-engineering/electrical-engineering-beng/"
            target="_blank" rel="noopener"
-           data-preview="img/mcgill.jpg"><span class="mark" style="--brush: var(--brush-mcgill)">McGill University</span></a></p>
+           data-preview="img/mcgill.jpg"><span class="mark">McGill University</span></a></p>
       <h1>Skyler Xiao</h1>
       <p class="hero-thesis">
         I build things that sit between <span class="mark">software and hardware</span> — web apps,
@@ -437,12 +413,12 @@
            different panel — a loop. Here the scroll room does not
            depend on which panel is open.
 
-           To add one: copy an <article>, give it a --brush, a
-           unique id on the tab/panel pair, and a shot.        -->
+           To add one: copy an <article>, give it a unique id on
+           the tab/panel pair, and a shot.                     -->
       <div class="projects-scroll">
         <div class="projects-stage">
         <p class="projects-count" aria-hidden="true">1 / 9</p>
-        <article class="project is-open" style="--brush: var(--brush-waive)">
+        <article class="project is-open">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-waive"
@@ -471,7 +447,7 @@
           </div>
         </article>
 
-        <article class="project" style="--brush: var(--brush-clock)">
+        <article class="project">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-alarm-clock"
@@ -498,7 +474,7 @@
           </div>
         </article>
 
-        <article class="project" style="--brush: var(--brush-subly)">
+        <article class="project">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-subly"
@@ -526,7 +502,7 @@
           </div>
         </article>
 
-        <article class="project" style="--brush: var(--brush-court)">
+        <article class="project">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-courtiq"
@@ -549,7 +525,7 @@
           </div>
         </article>
 
-        <article class="project" style="--brush: var(--brush-tex)">
+        <article class="project">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-snaptex"
@@ -575,7 +551,7 @@
           </div>
         </article>
 
-        <article class="project" style="--brush: var(--brush-tail)">
+        <article class="project">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-tail"
@@ -598,7 +574,7 @@
           </div>
         </article>
 
-        <article class="project" style="--brush: var(--brush-site)">
+        <article class="project">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-portfolio"
@@ -624,7 +600,7 @@
           </div>
         </article>
 
-        <article class="project" style="--brush: var(--brush-hire)">
+        <article class="project">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-hiring"
@@ -646,7 +622,7 @@
           </div>
         </article>
 
-        <article class="project" style="--brush: var(--brush-city)">
+        <article class="project">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-citydata"
@@ -682,6 +658,13 @@
         <svg class="doodle doodle--a2 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-burst"></use><use class="frame frame-2" href="#d-burst"></use><use class="frame frame-3" href="#d-burst"></use></svg>
       </div>
       <h2>Awards</h2>
+
+      <div class="row">
+        <div class="row-when">2026</div>
+        <div class="row-what">
+          <h3>Esterline CMC Scholarship <span class="org">· $4,000</span></h3>
+        </div>
+      </div>
 
       <div class="row">
         <div class="row-when">2026</div>

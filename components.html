@@ -64,24 +64,6 @@
   </style>
 </head>
 <body>
-<!-- The cyanotype filter, copied from index.html so the photo and logo
-     examples below print the same way they do on the page. -->
-<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <filter id="cyanotype" color-interpolation-filters="sRGB">
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="1.15" intercept="-0.07"/>
-      <feFuncG type="linear" slope="1.15" intercept="-0.07"/>
-      <feFuncB type="linear" slope="1.15" intercept="-0.07"/>
-    </feComponentTransfer>
-    <feColorMatrix type="matrix" values="0.185 0.622 0.063 0 0.06  0.164 0.551 0.056 0 0.19  0.138 0.465 0.047 0 0.35  0 0 0 1 0"/>
-  </filter>
-  <filter id="cyanotype-mark" color-interpolation-filters="sRGB">
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="1.15" intercept="-0.07"/>
-    </feComponentTransfer>
-    <feColorMatrix type="matrix" values="0.87 0 0 0 0.06  0.77 0 0 0 0.19  0.65 0 0 0 0.35  0 0 0 1 0"/>
-  </filter>
-</svg>
 
 <div class="doc">
 
@@ -151,10 +133,8 @@
       &mdash; every panel is simply open and the section is a plain list.
     </p>
     <p class="cmp-note">
-      <code>--brush</code> on the article sets the marker colour behind the title. Nine named
-      tokens exist (<code>--brush-waive</code> &hellip; <code>--brush-city</code>); a new project
-      can use any hex directly. Pick something light: the marker sits <em>behind</em> dark text,
-      so a saturated colour will fail contrast.
+      The mark behind the title is the same hatching every mark on the site uses, so there is
+      no colour to choose for a new project &mdash; it gets the hatch like the rest.
     </p>
     <p class="cmp-note">
       Drop the case-study link when there is no page under <code>/projects/</code>, and drop
@@ -170,7 +150,7 @@
     </p>
     <div class="cmp-grid">
       <div class="demo">
-        <article class="project is-open" style="border-top:0;--brush:var(--brush-subly)">
+        <article class="project is-open" style="border-top:0">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-demo"
@@ -195,7 +175,7 @@
           </div>
         </article>
       </div>
-<pre>&lt;<span class="t">article</span> <span class="a">class</span>=<span class="a">"project"</span> <span class="a">style</span>=<span class="a">"--brush: var(--brush-subly)"</span>&gt;
+<pre>&lt;<span class="t">article</span> <span class="a">class</span>=<span class="a">"project"</span>&gt;
   &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"project-head"</span>&gt;
     &lt;<span class="t">h3</span> <span class="a">class</span>=<span class="a">"project-tab-h"</span>&gt;
       &lt;<span class="t">button</span> <span class="a">class</span>=<span class="a">"project-tab"</span> <span class="a">type</span>=<span class="a">"button"</span> <span class="a">id</span>=<span class="a">"tab-slug"</span>
@@ -459,11 +439,7 @@
           <div class="sw"><i style="background:var(--ink-2)"></i><span>Ink 2<code>--ink-2</code></span></div>
           <div class="sw"><i style="background:var(--ink-3)"></i><span>Ink 3<code>--ink-3</code></span></div>
           <div class="sw"><i style="background:var(--trace)"></i><span>Trace<code>--trace</code></span></div>
-          <div class="sw"><i style="background:var(--wash)"></i><span>Marker<code>--wash</code></span></div>
-          <div class="sw"><i style="background:var(--brush-waive)"></i><span>Waive<code>--brush-waive</code></span></div>
-          <div class="sw"><i style="background:var(--brush-subly)"></i><span>Subly<code>--brush-subly</code></span></div>
-          <div class="sw"><i style="background:var(--brush-clock)"></i><span>Alarm clock<code>--brush-clock</code></span></div>
-          <div class="sw"><i style="background:var(--brush-tex)"></i><span>SnapTeX<code>--brush-tex</code></span></div>
+          <div class="sw"><i style="background:repeating-linear-gradient(-45deg,var(--mark-hatch) 0 1px,transparent 1px 5px),var(--mark-wash)"></i><span>Mark<code>--mark-wash</code></span></div>
           <div class="sw"><i style="background:var(--rule)"></i><span>Rule<code>--rule</code></span></div>
           <div class="sw"><i style="background:var(--grid-major)"></i><span>Grid<code>--grid</code></span></div>
         </div>
@@ -472,7 +448,7 @@
 <span class="a">--paper</span>: #1F4E8C;   <span class="c">/* page ground   */</span>
 <span class="a">--ink</span>:   #F5F8FC;   <span class="c">/* body text     */</span>
 <span class="a">--trace</span>: #9CDDFF;   <span class="c">/* accent        */</span>
-<span class="a">--wash</span>:  #297483;   <span class="c">/* marker        */</span>
+<span class="a">--mark-wash</span>: rgba(156,221,255,.14); <span class="c">/* under the hatch */</span>
 
 <span class="c">/* type + space scales live here too */</span>
 <span class="a">--t-base</span>: 1rem;

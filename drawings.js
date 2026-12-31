@@ -403,7 +403,10 @@
   var each = function (sel, fn) { [].forEach.call(document.querySelectorAll(sel), fn); };
   var svg = function (d, arg) { return '<svg viewBox="' + d[0] + '" aria-hidden="true">' + d[1](arg) + '</svg>'; };
 
-  var phone = window.matchMedia ? matchMedia('(max-width: 720px)') : { matches: false };
+  /* What counts as a phone is decided in one place, on the <link> to phone.css.
+     roll.js and script.js use this too. */
+  var phoneCss = document.querySelector('link[href$="phone.css"]');
+  var phone = window.phoneView = phoneCss && window.matchMedia ? matchMedia(phoneCss.media) : { matches: false };
   function drawViews() {
     each('[data-view]', function (el) {
       var v = views[el.getAttribute('data-view')], small = phone.matches || el.hasAttribute('data-detail');
@@ -411,7 +414,7 @@
       if (!small) { el.innerHTML = svg(v); return; }
       /* The inner <svg> does the cropping. The outer one is free to be any
          shape without showing what lies beyond the frame. */
-      var cut = v[3] && !phone.matches, f = cut ? v[3] : v[2], b = f.split(' ');
+      var cut = v[3] && el.hasAttribute('data-detail'), f = cut ? v[3] : v[2], b = f.split(' ');
       el.innerHTML = '<svg viewBox="' + f + '" aria-hidden="true"><svg class="crop" x="' + b[0] + '" y="' + b[1] +
         '" width="' + b[2] + '" height="' + b[3] + '" viewBox="' + f + '">' + v[1](cut ? 'cut' : true) + '</svg></svg>';
     });

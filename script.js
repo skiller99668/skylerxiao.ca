@@ -137,14 +137,19 @@
 /* ============================================================
    Projects — scrolling opens them, one after another
 
-   Two ways to do that, because a phone is not a small desktop:
+   Three ways to do that, because a phone is not a small desktop:
 
    .is-live  (wide windows) The list holds still while you scroll
              and the open project moves down it. Clicking a title
              jumps the page to that project's turn, so the scroll
              position and the open panel can never disagree.
 
-   .is-flow  (phones, and windows too short for the list) Nothing
+   .is-stack (phones) Each project is a sheet the size of the
+             screen, and each slides up over the last. The pinning is
+             all CSS; this only makes the sheets one height, so none
+             pokes out from under the next.
+
+   .is-flow  (tablets, and windows too short for either) Nothing
              is pinned. The projects run down the page as cards,
              and each is drawn in as you reach it.
 
@@ -160,6 +165,7 @@
   if (items.length < 2) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+  var phone = window.phoneView || { matches: false };   // set by drawings.js
   var STICK = 72;        // clear of the sticky nav
   var SLOT = 0.45;       // screens of scroll per project
   var ROOM = 10;         // least space left under the list
@@ -186,9 +192,11 @@
 
   /* The window, less the nav and the roll lying along the bottom (roll.js
      publishes its size as --roll). */
+  function rollHeight() {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--roll')) || 0;
+  }
   function room() {
-    var roll = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--roll')) || 0;
-    return window.innerHeight - STICK - roll - ROOM;
+    return window.innerHeight - STICK - rollHeight() - ROOM;
   }
 
   /* Distance from the top of the document to the scroll block. A rect read
@@ -232,7 +240,40 @@
     scroll.style.removeProperty('--scroll-room');
   }
 
+  /* Phones. Sheets only pin if the whole of the tallest one can be seen at
+     once, or its last lines would be covered before you got to them. */
+  function stack() {
+    relax();
+    live = false;
+    scroll.classList.remove('is-live', 'is-flow');
+    scroll.classList.add('is-stack');
+    scroll.style.removeProperty('--card-h');
+    scroll.style.setProperty('--n', items.length);
+    items.forEach(function (item, i) { item.style.setProperty('--i', i); });
+
+    var tallest = items.reduce(function (max, item) { return Math.max(max, item.offsetHeight); }, 0);
+    var last = parseFloat(getComputedStyle(items[items.length - 1]).top) || 0;
+    if (last + tallest > smallScreen() - rollHeight() - 4) {
+      scroll.classList.remove('is-stack');
+      scroll.classList.add('is-flow');
+    } else scroll.style.setProperty('--card-h', tallest + 'px');
+  }
+
+  /* The window with a phone browser's bars showing, which is the least of it
+     anyone will see. */
+  function smallScreen() {
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;top:0;visibility:hidden;height:100vh;height:100svh';
+    document.body.appendChild(probe);
+    var h = probe.offsetHeight;
+    probe.remove();
+    return Math.min(h, window.innerHeight);
+  }
+
   function sync() {
+    if (phone.matches) return stack();
+    scroll.classList.remove('is-stack');
+
     /* Measured with the list styled as it would be live, then kept or undone
        before anything paints. */
     var was = live, height = 0;
@@ -265,8 +306,13 @@
      whether it is clicked here or followed from another page. */
   function openHash(hash) {
     var i = /^#project-/.test(hash) ? items.indexOf(document.getElementById(hash.slice(1))) : -1;
-    if (i < 0 || !live) return false;
-    open(i, true);
+    if (i < 0) return false;
+    if (live) { open(i, true); return true; }
+    if (!scroll.classList.contains('is-stack')) return false;
+    /* A pinned sheet's own position says where it is stuck, not where it
+       belongs, so count down the pile instead. */
+    var step = items[1].offsetHeight + parseFloat(getComputedStyle(items[0]).marginBottom);
+    window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY + i * step - parseFloat(getComputedStyle(items[i]).top), behavior: 'smooth' });
     return true;
   }
   document.addEventListener('click', function (e) {
@@ -294,7 +340,7 @@
      and none of this depends on it there. */
   var resizeTimer = null, lastW = window.innerWidth;
   window.addEventListener('resize', function () {
-    if (window.innerWidth === lastW && window.innerWidth <= 900) return;
+    if (window.innerWidth === lastW && (window.innerWidth <= 900 || phone.matches)) return;
     lastW = window.innerWidth;
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(sync, 160);

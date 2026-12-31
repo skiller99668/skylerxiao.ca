@@ -171,7 +171,7 @@ svg path, svg circle, svg ellipse, svg rect { vector-effect: non-scaling-stroke;
 
      .scatter > .dd   behind the content, on wide screens
      .dd--wide        only where there is margin to spare
-     .dd--phone       a phone's own set, sitting in the gaps
+     .dd--phone       the small-screen set, beside headings and off the edges
    ============================================================ */
 .scatter { position: absolute; inset: 0; pointer-events: none; }
 .dd { width: var(--s); rotate: var(--r, 0deg); opacity: var(--o, .62); transition: opacity .3s var(--ease); }
@@ -316,7 +316,7 @@ svg path, svg circle, svg ellipse, svg rect { vector-effect: non-scaling-stroke;
 .tags { margin-top: 12px; font-size: 15px; }
 .tag:not(:last-child)::after { content: ","; }
 
-/* Phones: each one is drawn in, left to right, as you reach it. */
+/* Tablets: each one is drawn in, left to right, as you reach it. */
 .is-flow .project { border-style: dashed; border-width: 1.2px; transition: border-color .5s; }
 .is-flow .project .view { clip-path: inset(0 100% 0 0); transition: clip-path 1.1s var(--ease) .1s; }
 .is-flow .project.is-seen { border-style: solid; border-width: 1.8px; }
@@ -467,97 +467,28 @@ svg path, svg circle, svg ellipse, svg rect { vector-effect: non-scaling-stroke;
 }
 
 /* ============================================================
-   Phones
-   Most people arrive on one, so this is a layout, not a squeeze.
-   - Five nav links that all fit, in place of a strip to swipe.
-   - Mail, GitHub and LinkedIn move from the nav to the hero.
-   - Every drawing swaps for a closer crop with readable notes.
-   - Photos go sideways, so six of them cost one screen, not three.
-   - The doodles have their own, smaller set. Tap one to pick it up.
+   Tablets. Phones load phone.css on top of this.
+   No margin left to scatter doodles in, so there is a smaller set,
+   one beside each heading. Tap one to pick it up.
    ============================================================ */
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-height: 500px) and (pointer: coarse) {
   :root { --col: 100%; }
   .scatter { display: none; }
-  .dd--phone { display: block; position: relative; z-index: 0; pointer-events: auto; -webkit-tap-highlight-color: transparent; transition: scale .35s var(--ease), translate .35s var(--ease), rotate .35s var(--ease), opacity .3s; }
+  .dd--phone {
+    display: block; position: absolute; right: var(--x); top: var(--y); z-index: 0; pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale .35s var(--ease), translate .35s var(--ease), rotate .35s var(--ease), opacity .3s;
+  }
   .dd--phone .t { display: none; }                 /* 6px at this size */
   /* picked up: big enough for its labels, on its own scrap of paper */
   .dd--phone.on { z-index: 5; scale: 1.75; rotate: 0deg; translate: var(--nudge, 0); background: var(--paper); box-shadow: 0 0 0 1px var(--ink), 0 10px 24px rgba(4, 14, 26, .6); }
   .dd--phone.on .t { display: block; }
   .dd--phone.on .o { stroke-width: 1.1; }
   .dd--phone.on .v { stroke-width: .75; }
+  .name .dd--phone { top: calc(100% + 26px); right: 4%; }    /* a tablet's name is one line, so below it */
   .head-row { position: relative; }
-  .head-row .dd--phone { position: absolute; right: var(--x); top: var(--y); }
-  .dd--gap { margin: 8px 0 8px var(--x); }
   .section { padding: 34px 0 74px; }
 }
-@media (max-width: 720px) {
-  .border { inset: 7px; outline-offset: 2px; }
-  .border::before { --n: 1; background-position-x: calc(var(--pad) - 8px); background-size: calc((100% - 2 * var(--pad) + 16px) / var(--n)) 100%; }
-  .nav { margin: 0 10px; }
-  .nav .wrap { min-height: 52px; padding: 0 6px; }
-  .nav-sig, .nav-contact { display: none; }
-  .nav--case .nav-sig { display: block; font-size: 17px; }
-  .nav--case .nav-links { flex: 0 1 auto; gap: 20px; }
-  .nav-links { flex: 1; justify-content: space-between; gap: 8px; }
-  .nav-link { padding: 13px 2px; font-size: clamp(12px, 3.75vw, 17px); letter-spacing: .01em; background-position-y: calc(100% - 10px); }
-  .nav-link.active { background-position-y: calc(100% - 10px); }
-
-  .hero { padding: 96px 0 40px; }
-  .hero .cols { row-gap: 34px; }
-  .name { margin-bottom: 66px; }
-  .name h1 { font-size: 14.4vw; -webkit-text-stroke-width: 1.2px; background-size: auto; }
-  .name-note { left: 0; top: -42px; font-size: clamp(14px, 4vw, 16px); }
-  .name-note svg { display: none; }
-  .thesis { margin-bottom: 20px; font-size: 1.2rem; }
-  .hero-links { display: flex; gap: 10px; margin-bottom: 34px; }
-  .hero-links a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: 1.2px solid var(--ink); font-size: clamp(14px, 4vw, 16px); letter-spacing: .02em; text-decoration: none; }
-  .notes li { padding-left: 26px; }
-  .site-footer { padding-bottom: 7px; }
-  .title-block { width: calc(100% - 14px); margin-right: 7px; }
-  .title-block .tb-wide, .title-block > :last-child { grid-column: 1 / -1; }
-  .plate b { font-size: 30px; }
-  .title-block dd { font-size: 16px; }
-
-  .tl-head { grid-template-columns: 52px minmax(0, 1fr) 22px; gap: 0 16px; padding: 14px 0; }
-  .tl-logo { width: 44px; height: 44px; grid-row: 1 / 4; }
-  .tl-logo::after { width: 12px; }
-  .tl-role { font-size: 18px; }
-  .tl-when { grid-column: 2; grid-row: 3; }
-  .tl-chev { grid-column: 3; grid-row: 1 / 4; }
-  .tl-body { padding: 0 0 16px 14px; }
-  .aside { display: block; width: fit-content; margin: -18px 0 18px; font-size: 15px; }
-
-  .project { margin-bottom: 30px; }
-  .project-head { flex-wrap: wrap; gap: 0; }
-  .project-tab-h { flex-basis: 100%; }
-  .project-tab { padding: 14px 16px 2px; font-size: 22px; }
-  .project-links { padding: 0 16px; gap: 22px; }
-  .project-links a { padding: 9px 0; }
-  .project-panel-in { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 6px 16px 18px; }
-  .view svg { height: auto; max-height: 270px; }
-
-  .plates { justify-content: center; }
-  .plate-item { width: 250px; }
-  .plate-item:has(.plate-note) { width: 100%; }
-  .plate-item .plate { width: 250px; margin: 0 auto; }
-
-  .gallery {
-    display: flex; gap: 26px;
-    margin: 0 calc(var(--pad) * -1); padding: 12px var(--pad) 6px;
-    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--pad); scrollbar-width: none;
-  }
-  .gallery::-webkit-scrollbar { display: none; }
-  .gallery figure { flex: 0 0 min(76vw, 330px); scroll-snap-align: start; }
-
-  .case { padding: 20px 0 60px; }
-  .case-back { margin-bottom: 18px; }
-  .case-shot { padding: 10px; margin: 28px 0 32px; }
-  .case-grid { grid-template-columns: 1fr; gap: 26px; }
-  .btn { flex: 1 1 100%; justify-content: center; }
-}
-
-/* The smallest phones: smaller doodles beside the headings. */
-@media (max-width: 380px) { .head-row .dd--phone { width: calc(var(--s) * .78); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

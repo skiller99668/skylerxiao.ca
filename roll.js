@@ -2,9 +2,9 @@
    The roll
 
    The page is one long sheet of paper, still rolled up at the
-   bottom. On the first visit it unrolls down the window; after
-   that the roll rests along the bottom edge and pays out as you
-   scroll, until the sheet runs out and lies flat.
+   bottom. On the first visit, and on every reload, it unrolls down
+   the window; after that the roll rests along the bottom edge and
+   pays out as you scroll, until the sheet runs out and lies flat.
 
    It is worked out rather than faked:
 
@@ -18,6 +18,12 @@
    unrolled yet, and the canvas draws the cylinder over its edge.
    The page itself is never clipped or moved, so links, find-in-page
    and screen readers see an ordinary document.
+
+   On a phone (see phone.css) the same roll does the first unroll,
+   slimming down as it goes, and then moves out of its fixed layer
+   into a sticky strip at the end of the sheet. The browser holds it
+   on the bottom edge from there, so nothing has to chase the scroll
+   or the toolbar; this file only keeps the paper on it turning.
 
    Enhancement only. Without this file, or with reduced motion on,
    the sheet is simply flat.
@@ -37,13 +43,16 @@
   under.className = 'under'; cv.className = 'roll';
   [under, cv].forEach(function (el) { el.setAttribute('aria-hidden', 'true'); el.style.visibility = 'hidden'; document.body.appendChild(el); });
 
+  var phone = window.phoneView || { matches: false };
   var CORE = 11;         // px, radius of the last tight turn
   var PAD = 34;          // px of canvas above and below, for the shadow
   var STRIP = 1100;      // px, length of the paper strip before it repeats
   var GAP = 5;           // px between the roll and the bottom of the window
+  var SWELL = 12;        // px, how much fatter a phone's roll is before it unrolls
 
-  var vw = 0, vh = 0, dpr = 1, fat = 40, side = 0, end = 0, total = 1;
+  var vw = 0, vh = 0, dpr = 1, fat = 40, half = 74, side = 0, end = 0, total = 1;
   var paper = null, label = null, labelAt = -9999, busy = false, frame = 0;
+  var small = false, swell = 0, dock = null;    // phones only
 
   /* ── The outside of the sheet ──────────────────────────────
      Bare paper, with the drawing just showing through from the
@@ -96,6 +105,10 @@
     var k = (fat * fat - CORE * CORE) / total;
     return Math.sqrt(CORE * CORE + k * Math.min(left, total)) * Math.min(1, left / (6.283 * CORE));
   }
+  function thick(left) {                       // the same, with a phone's extra turns still on it
+    var r = radius(left);
+    return r + swell * Math.min(1, r / CORE);
+  }
   function rest() {                            // where the roll's centre sits, in the window
     var r = 0;
     for (var i = 0; i < 6; i++) r = radius(end - (scrollY + vh - r - GAP));
@@ -104,28 +117,46 @@
   function measure() {
     var w = root.clientWidth, box = sheet.getBoundingClientRect(), wide = w !== vw;
     vw = w; vh = window.innerHeight; side = box.left; end = box.bottom + scrollY; total = Math.max(1, end - vh);
-    var was = fat; fat = Math.min(vw < 720 ? 25 : 40, vh * 0.055);
+    var was = fat; small = phone.matches;
+    fat = small ? 13 : Math.min(vw < 720 ? 25 : 40, vh * 0.055);
+    CORE = small ? 6 : 11; GAP = small ? 0 : 5;
     /* what everything else must keep clear of, for scroll-padding and the projects */
     root.style.setProperty('--roll', Math.ceil(end > vh + 8 ? fat * 2 + GAP + 6 : 0) + 'px');
     if (!wide && was === fat && paper) return;  // a phone's address bar sliding away: nothing to repaint
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.round(vw * dpr); cv.height = Math.round((fat + PAD) * 2 * dpr);
-    cv.style.height = (fat + PAD) * 2 + 'px';
+    fit();
     if (wide || !paper) paper = makePaper();
+  }
+
+  function fit() {
+    half = fat + PAD + (small && busy ? SWELL : 0);
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(half * 2 * dpr);
+    cv.style.height = half * 2 + 'px';
+  }
+  /* Where the canvas lives once it is at rest: the fixed layer on a desktop,
+     the sticky strip on a phone. */
+  function settle() {
+    if (small && !dock) {
+      dock = document.createElement('div'); dock.className = 'roll-dock'; dock.setAttribute('aria-hidden', 'true');
+      dock.appendChild(cv); sheet.appendChild(dock); under.style.display = 'none';
+    } else if (!small && dock) {
+      document.body.appendChild(cv); dock.remove(); dock = null; under.style.display = '';
+    }
   }
 
   /* ── Drawing ───────────────────────────────────────────── */
   function draw(y) {                           // y = centre of the roll, in the window
-    var c = scrollY + y, r = radius(end - c), hide = r < 0.6 ? 'hidden' : 'visible';
+    var c = scrollY + y, r = thick(end - c), hide;
+    hide = r < 0.6 ? 'hidden' : 'visible';
     if (cv.style.visibility !== hide) cv.style.visibility = under.style.visibility = hide;
     if (r < 0.6) return;
 
     /* Both layers hang off the bottom of the window in CSS and are lifted from
        there, so when a phone's toolbar slides they follow it on their own. */
     under.style.transform = 'translateY(' + (y - vh).toFixed(2) + 'px)';
-    cv.style.transform = 'translateY(' + (y - vh + fat + PAD).toFixed(2) + 'px)';
+    cv.style.transform = 'translateY(' + (dock ? half - r : y - vh + half).toFixed(2) + 'px)';
 
-    var W = cv.width, mid = (fat + PAD) * dpr, R = r * dpr, l = (side - 3) * dpr, w = W - 2 * l, fade, i;
+    var W = cv.width, mid = half * dpr, R = r * dpr, l = (side - 3) * dpr, w = W - 2 * l, fade, i;
     g.clearRect(0, 0, W, cv.height);
 
     /* shadow: tight where it meets the sheet, softer on the desk */
@@ -172,11 +203,19 @@
 
   /* ── The first unroll ──────────────────────────────────── */
   function unroll() {
-    var HOLD = 600, RUN = 1700;                // ms: read the label, then let go
+    var HOLD = 600, RUN = 2200;                // ms: read the label, then let go
     var from = Math.max(fat + 24, vh * 0.2), at = 0, last = 0, speed = 1;
     busy = true; label = makeLabel();
-    labelAt = from + scrollY + radius(end - from) * Math.PI;
-    draw(from); flat();
+    if (small) { swell = SWELL; fit(); }
+    /* A reload can put you back partway down the page, and the browser may only
+       get round to that after we have started, so the label is placed again on
+       every frame until the roll moves. Near the end of the sheet the roll is
+       too thin to read, so it goes without. */
+    function placeLabel() {
+      var r = thick(end - from - scrollY);
+      labelAt = r * 2 < label.h ? -9999 : from + scrollY + r * Math.PI;
+    }
+    placeLabel(); draw(from); flat();
     try { sessionStorage.setItem('unrolled', '1'); } catch (e) {}
 
     /* Anyone already trying to use the page gets it five times faster. */
@@ -186,21 +225,24 @@
     requestAnimationFrame(function step(t) {
       at += last ? Math.min(120, t - last) * speed : 0; last = t;
       var k = Math.max(0, Math.min(1, (at - HOLD) / RUN));
+      if (!k) placeLabel();
       /* a push, a run, then it settles back a touch against its own curl */
       var e = k < 0.5 ? 4.2 * Math.pow(k, 3) : 1 - Math.pow(1 - k, 2.6) * 2.88;
       var back = k > 0.72 ? Math.sin((k - 0.72) / 0.28 * Math.PI) * 7 : 0;
-      draw(from + (rest() - from) * Math.max(0, Math.min(1, e)) - back);
+      e = Math.max(0, Math.min(1, e));
+      swell = small ? SWELL * (1 - e) : 0;
+      draw(from + (rest() - from) * e - back);
       if (k < 1) return requestAnimationFrame(step);
-      busy = false; label = null; draw(rest());
+      busy = false; label = null; swell = 0; fit(); settle(); draw(rest());
     });
   }
 
   function begin() {
     measure();
-    if (first && scrollY < 10) unroll(); else { flat(); draw(rest()); }
+    if (first) unroll(); else { flat(); settle(); draw(rest()); }
 
     addEventListener('scroll', tick, { passive: true });
-    addEventListener('resize', function () { measure(); tick(); }, { passive: true });
+    addEventListener('resize', function () { measure(); if (!busy) settle(); tick(); }, { passive: true });
     /* entries opening, projects taking their scroll room, fonts landing */
     if (window.ResizeObserver) new ResizeObserver(function () { measure(); tick(); }).observe(sheet);
 

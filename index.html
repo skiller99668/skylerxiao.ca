@@ -9,14 +9,17 @@
   <link rel="canonical" href="https://skylerxiao.ca/">
   <meta name="theme-color" content="#17395d">
 
-  <!-- First visit: hold the page rolled up until roll.js can unroll it. Decided
-       here, before first paint, so the sheet never flashes flat first. Skipped
-       for returning visitors, links straight to a section, and reduced motion.
+  <!-- First visit, or a reload: hold the page rolled up until roll.js can unroll
+       it. Decided here, before first paint, so the sheet never flashes flat
+       first. Skipped when coming back from another page, for links straight to
+       a section, and always with reduced motion.
        If roll.js never turns up, the failsafe lays the page flat anyway. -->
   <script>
     (function (root) {
       try {
-        if (sessionStorage.getItem('unrolled') || location.hash) return;
+        var nav = performance.getEntriesByType('navigation')[0];
+        var reload = nav && nav.type === 'reload';
+        if (!reload && (sessionStorage.getItem('unrolled') || location.hash)) return;
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       } catch (e) { return; }
       root.classList.add('rolled-up');
@@ -48,6 +51,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Short+Stack&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="phone.css" media="(max-width: 720px), (max-height: 500px) and (pointer: coarse)">
 
   <script type="application/ld+json">
   {
@@ -133,8 +137,9 @@
 
 <!-- ═══ DOODLES ═══
      Each .scatter holds one section's doodles, placed by hand and meant to look
-     it: --x --y where, --s size in px, --r how crooked, --o how faint. Phones
-     hide these and use the .dd--phone ones, which sit in the gaps instead.
+     it: --x --y where, --s size in px, --r how crooked, --o how faint. Phones and
+     tablets hide these and use the few .dd--phone ones, where --x counts from the
+     right. Phones also have their own stylesheet, phone.css.
      The full set is in components.html. -->
 
 <main id="top">
@@ -155,6 +160,7 @@
             <span class="guide guide--base" aria-hidden="true"></span>
             <h1>Skyler Xiao</h1>
             <div class="name-dim lettered" aria-hidden="true"><span></span></div>
+            <div class="dd dd--phone" aria-hidden="true" data-doodle="cube" style="--x:-2px; --y:calc(100% - 112px); --s:104px; --r:9deg"></div>
             <p class="name-note lettered">
               <svg viewBox="0 0 44 40" aria-hidden="true"><path class="f" d="M44 2C22 2 14 14 9 30"/><path class="a" d="M6 38L6.6 28.5L11 30Z"/></svg>
               Electrical Engineering, <a href="https://coursecatalogue.mcgill.ca/archive/2025-2026/en/undergraduate/engineering/programs/electrical-computer-engineering/electrical-engineering-beng/" target="_blank" rel="noopener" data-preview="img/mcgill.jpg">McGill University</a></p>
@@ -173,7 +179,6 @@
               <li>Off the clock I play varsity badminton, solve cubes faster than is strictly reasonable, and take a camera most places I go.</li>
             </ol>
           </div>
-          <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="cube" style="--x:57%; --s:142px; --r:9deg"></div>
         </div>
         <figure class="ga">
           <div data-view="alarm-clock" role="img" aria-label="Annotated drawing of an alarm clock: LED sunrise, snooze button, LCD, keypad, and an ESP-32 and RTC hidden behind the panel"></div>
@@ -194,7 +199,7 @@
     <div class="wrap">
       <div class="head-row">
         <h2 class="head">Experience</h2><span class="aside lettered">Tap an entry for detail</span>
-        <div class="dd dd--phone" aria-hidden="true" data-doodle="dumbbell" style="--x:-6px; --y:-30px; --s:134px; --r:-13deg"></div>
+        <div class="dd dd--phone" aria-hidden="true" data-doodle="dumbbell" style="--x:-10px; --y:-30px; --s:132px; --r:-13deg"></div>
       </div>
 
       <div class="timeline">
@@ -262,12 +267,12 @@
           </div>
         </details>
       </div>
-      <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="shuttle" style="--x:50%; --s:156px; --r:24deg"></div>
     </div>
   </section>
 
   <!-- ═══ PROJECTS ═══ -->
   <section class="section" id="projects">
+    <div class="dd dd--phone" aria-hidden="true" data-doodle="shuttle" style="--x:calc(100% - 82px); --y:-74px; --s:138px; --r:38deg"></div>
     <div class="scatter" aria-hidden="true">
       <div class="dd" data-doodle="circuit" style="--x:calc(100% - 314px); --y:2.5%; --s:236px; --r:-8deg"></div>
       <div class="dd" data-doodle="gear" style="--x:calc(100% - 128px); --y:9%; --s:214px; --r:0deg; --o:0.5"></div>
@@ -289,7 +294,7 @@
     <div class="wrap">
       <div class="head-row">
         <h2 class="head">Projects</h2>
-        <div class="dd dd--phone" aria-hidden="true" data-doodle="paper-plane" style="--x:-10px; --y:-46px; --s:150px; --r:5deg"></div>
+        <div class="dd dd--phone" aria-hidden="true" data-doodle="paper-plane" style="--x:-6px; --y:-44px; --s:150px; --r:5deg"></div>
       </div>
 
       <!-- ── PROJECTS ─────────────────────────────────────────
@@ -386,7 +391,6 @@
           </div>
         </article>
 
-        <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="plate" style="--x:56%; --s:138px; --r:-10deg"></div>
 
         <article class="project" id="project-courtiq">
           <div class="project-head">
@@ -460,7 +464,6 @@
           </div>
         </article>
 
-        <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="gear" style="--x:4%; --s:126px; --r:0deg"></div>
 
         <article class="project" id="project-portfolio">
           <div class="project-head">
@@ -547,7 +550,7 @@
     <div class="wrap">
       <div class="head-row">
         <h2 class="head">Awards</h2>
-        <div class="dd dd--phone" aria-hidden="true" data-doodle="tornado" style="--x:8px; --y:-58px; --s:124px; --r:6deg"></div>
+        <div class="dd dd--phone" aria-hidden="true" data-doodle="tornado" style="--x:10px; --y:-50px; --s:112px; --r:6deg"></div>
       </div>
       <div class="plates">
         <!-- ── PLATE ── big line, then a <span> per line under it -->
@@ -565,12 +568,12 @@
           <p class="plate-note">Built Waive, a privacy-first legal document intelligence engine that uses local AI to transform complex legal notices into actionable, ready-to-file responses in under 60 seconds.</p>
         </div>
       </div>
-      <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="circuit" style="--x:14%; --s:164px; --r:-6deg"></div>
     </div>
   </section>
 
   <!-- ═══ PHOTOS ═══ -->
   <section class="section" id="photos">
+    <div class="dd dd--phone" aria-hidden="true" data-doodle="gear" style="--x:-40px; --y:-66px; --s:92px; --r:0deg"></div>
     <div class="scatter" aria-hidden="true">
       <div class="dd" data-doodle="camera" style="--x:66%; --y:-58px; --s:258px; --r:-9deg"></div>
       <div class="dd" data-doodle="gear" style="--x:-122px; --y:44%; --s:180px; --r:0deg; --o:0.45"></div>
@@ -580,7 +583,7 @@
     <div class="wrap">
       <div class="head-row">
         <h2 class="head">Elsewhere</h2><span class="aside lettered">A different perspective</span>
-        <div class="dd dd--phone" aria-hidden="true" data-doodle="camera" style="--x:-12px; --y:-22px; --s:130px; --r:11deg"></div>
+        <div class="dd dd--phone" aria-hidden="true" data-doodle="camera" style="--x:-14px; --y:-20px; --s:126px; --r:11deg"></div>
       </div>
       <!-- ── PHOTO ── 720×960 (3:4) in /img. The notes on top are data-marks,
            from drawings.js; leave the <svg> out for a photo without any. -->
@@ -628,12 +631,12 @@
           <figcaption>Carthaginian Ruins, Tunisia</figcaption>
         </figure>
       </div>
-      <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="plane" style="--x:48%; --s:172px; --r:23deg"></div>
     </div>
   </section>
 
   <!-- ═══ CONTACT ═══ -->
   <section class="section contact" id="contact">
+    <div class="dd dd--phone" aria-hidden="true" data-doodle="plane" style="--x:-46px; --y:-76px; --s:168px; --r:23deg"></div>
     <div class="scatter" aria-hidden="true">
       <div class="dd" data-doodle="tornado" style="--x:calc(100% - 334px); --y:-14px; --s:300px; --r:-5deg"></div>
       <div class="dd" data-doodle="dumbbell" style="--x:54%; --y:-1%; --s:206px; --r:19deg; --o:0.55"></div>
@@ -669,7 +672,6 @@
             <span class="profile-label">Letterboxd</span></a>
         </div>
       </div>
-      <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="sine" style="--x:34%; --s:170px; --r:-7deg"></div>
     </div>
   </section>
 </main>

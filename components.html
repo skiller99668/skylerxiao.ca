@@ -3,461 +3,143 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Components — skylerxiao.ca</title>
+  <title>Drawing standards — skylerxiao.ca</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#1F4E8C">
+  <meta name="theme-color" content="#17395d">
   <link rel="icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-  <!-- Relative, not "/style.css": this page is meant to be opened straight
-       from disk as a reference, and a root-absolute path resolves to the
-       filesystem root there, leaving the page completely unstyled. -->
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Short+Stack&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
-    .doc { max-width: 1180px; margin: 0 auto; padding: 0 28px 90px; }
-    .doc-head { padding: 60px 0 34px; }
-    .doc-head h1 {
-      font-family: var(--display); font-weight: 800; font-size: 2.2rem;
-      letter-spacing: -0.03em; margin: 0 0 12px;
-    }
-    .doc-head p { color: var(--ink-2); max-width: 62ch; margin: 0 0 10px; }
-
-    .cmp { border-top: 1px solid var(--rule); padding: 30px 0; }
-    .cmp-title {
-      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
-      text-transform: uppercase; color: var(--trace); margin: 0 0 4px;
-    }
-    .cmp-note { color: var(--ink-2); font-size: var(--t-md); margin: 0 0 18px; max-width: 68ch; }
-
-    .cmp-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 22px; align-items: start; }
-    .demo {
-      background: var(--paper-raise); border: 1px solid var(--rule);
-      border-radius: var(--radius); padding: 20px 22px; min-width: 0;
-    }
-    pre {
-      margin: 0; background: #10305A; color: #D7DBE0;
-      border-radius: var(--radius); padding: 16px 18px;
-      overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.65;
-    }
-    pre .c { color: #9AA9BF; }
-    pre .t { color: #7FD1E8; }
-    pre .a { color: #C3E88D; }
-
-    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
-    .toc a {
-      font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em;
-      text-transform: uppercase; text-decoration: none; color: var(--ink-2);
-      border: 1px solid var(--rule); border-radius: 2px; padding: 4px 9px;
-      background: var(--paper-raise);
-    }
-    .toc a:hover { border-color: var(--trace); color: var(--trace); }
-
-    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 12px; }
-    .sw { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-    .sw i {
-      width: 26px; height: 26px; border-radius: 4px;
-      border: 1px solid var(--rule); flex: none;
-    }
-    .sw code { font-family: var(--mono); font-size: 11px; color: var(--ink-3); display: block; }
-    @media (max-width: 860px) { .cmp-grid { grid-template-columns: 1fr; } }
+    .std { padding: 34px 0 30px; }
+    .std > p { max-width: 62ch; margin-bottom: 22px; color: var(--ink-2); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 34px; }
+    .grid--wide { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+    .grid i { display: block; height: 56px; margin-bottom: 8px; border: 1px solid var(--ink); }
+    .grid b { display: block; font-weight: 400; }
+    .grid span { font-size: 14px; color: var(--ink-2); }
+    .grid .dd { display: block; position: static; margin: 0 auto 8px; --s: 170px; --o: 1; }
+    .grid .view { border: 1px solid var(--rule); padding: 12px; }
+    pre { overflow-x: auto; margin: 0 0 22px; padding: 16px 18px; border: 1px dashed var(--rule); background: var(--paper); font: 13px/1.6 ui-monospace, Consolas, monospace; color: var(--ink-2); }
   </style>
 </head>
 <body>
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-github" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.42-4.03-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.19.7.8.58A12 12 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+  </symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>
+  </symbol>
+  <symbol id="i-letterboxd" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M1.2 12a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0M6.6 12a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0M12 12a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0"/>
+  </symbol>
+  <symbol id="i-devpost" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M6.002 1.61L0 12.004 6.002 22.39h11.996L24 12.004 17.998 1.61H6.002zm1.593 4.084h3.947c3.605 0 6.276 1.695 6.276 6.31 0 4.436-3.21 6.302-6.456 6.302H7.595V5.694zm2.517 2.449v7.714h1.241c2.646 0 3.862-1.55 3.862-3.861.009-2.569-1.096-3.853-3.767-3.853H10.112z"/>
+  </symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.06 1.17-.26 1.8-.42 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.07.36-2.24.41-1.27.06-1.65.07-4.86.07s-3.59-.01-4.86-.07c-1.17-.06-1.82-.26-2.24-.42-.57-.22-.96-.48-1.38-.9-.42-.42-.69-.82-.9-1.38-.16-.42-.36-1.07-.42-2.24-.04-1.26-.06-1.65-.06-4.84s.02-3.59.06-4.86c.06-1.17.26-1.81.42-2.23.21-.57.48-.96.9-1.38.42-.42.81-.69 1.38-.9.42-.17 1.05-.36 2.22-.42 1.28-.05 1.65-.06 4.86-.06zM12 0C8.74 0 8.33.02 7.05.07c-1.28.06-2.15.26-2.91.56-.79.3-1.46.72-2.13 1.38C1.34 2.68.93 3.35.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.02 3.67.07 4.95c.06 1.28.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13.67.67 1.34 1.08 2.13 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.02 4.95-.07c1.28-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.13-1.38.67-.67 1.08-1.34 1.38-2.13.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.02-3.67-.07-4.95c-.06-1.28-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.38-2.13C21.32 1.35 20.65.93 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm7.85-10.41a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0z"/>
+  </symbol>
+  <symbol id="i-spotify" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.18.48.66.3 1.02zm1.44-3.3c-.3.42-.84.6-1.26.3-3.24-1.98-8.16-2.58-11.94-1.38-.48.12-1.02-.12-1.14-.6-.12-.48.12-1.02.6-1.14 4.32-1.32 9.72-.66 13.44 1.62.36.18.54.78.3 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.3c-.6.18-1.2-.18-1.38-.72-.18-.6.18-1.2.72-1.38 4.26-1.26 11.28-1.02 15.72 1.62.54.3.72 1.02.42 1.56-.3.42-1.02.6-1.56.3z"/>
+  </symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24">
+    <path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>
+    <polyline points="22,7 12,14 2,7"/>
+  </symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24">
+    <polyline points="6,9 12,15 18,9"/>
+  </symbol>
+  <symbol id="plate-ring" viewBox="0 0 280 280">
+    <path class="n hat" fill-rule="evenodd" d="M140 18A122 122 0 0 1 140 262A122 122 0 0 1 140 18ZM140 42A98 98 0 0 0 140 238A98 98 0 0 0 140 42Z"/>
+    <circle class="o" cx="140" cy="140" r="122"/><circle class="v" cx="140" cy="140" r="98"/>
+    <circle class="v" cx="217" cy="217" r="4"/><circle class="v" cx="63" cy="217" r="4"/><circle class="v" cx="63" cy="63" r="4"/><circle class="v" cx="217" cy="63" r="4"/>
+    <path class="c" d="M4 140H38M242 140H276M140 4V38M140 242V276"/>
+  </symbol>
+</svg>
 
-<div class="doc">
+<div class="sheet">
+<div class="border" aria-hidden="true"></div>
+<nav class="nav nav--case"><div class="wrap">
+  <a href="./" class="nav-sig">S. Xiao</a>
+  <div class="nav-links"><a href="#colour" class="nav-link">Colour</a><a href="#lines" class="nav-link">Lines</a><a href="#doodles" class="nav-link">Doodles</a></div>
+</div></nav>
 
-  <header class="doc-head">
-    <h1>Components</h1>
-    <p>Every block used on the site, next to the exact markup. To add content, copy a block, paste it into <code>index.html</code>, and overwrite the words. Nothing here needs new CSS.</p>
-    <p>Icons come from the sprite at the top of <code>index.html</code>&rsquo;s <code>&lt;body&gt;</code>. Colours and spacing come from the tokens in <code>style.css</code>.</p>
-    <nav class="toc">
-      <a href="#c-section">Section</a>
-      <a href="#c-project">Project</a>
-      <a href="#c-casepage">Project page</a>
-      <a href="#c-timeline">Timeline</a>
-      <a href="#c-row">Row</a>
-      <a href="#c-photo">Photo</a>
-      <a href="#c-btn">Buttons</a>
-      <a href="#c-mark">Highlight</a>
-      <a href="#c-tag">Tags</a>
-      <a href="#c-icons">Icons</a>
-      <a href="#c-tokens">Tokens</a>
-    </nav>
-  </header>
+<main class="wrap">
+  <section class="std"><h1 class="head">Drawing standards</h1>
+    <p>A working reference for the site, not linked from anywhere. Everything here is the real stylesheet and the real drawings, so if it looks right on this page it will look right on the site.</p>
+  </section>
 
-  <!-- SECTION -->
-  <section class="cmp" id="c-section">
-    <p class="cmp-title">Section shell</p>
-    <p class="cmp-note">The wrapper every section uses. The <code>.node</code> span draws the diamond and the routing line into the title &mdash; it&rsquo;s decorative, so it carries <code>aria-hidden</code>. Give the section an <code>id</code> and add a matching nav link; the scroll-spy picks it up automatically.</p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <div style="position:relative;padding-left:76px">
-          <span class="node" aria-hidden="true" style="left:0"></span>
-          <h2 style="font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0">Section name <span class="aside">&mdash; optional aside</span></h2>
-        </div>
-      </div>
-<pre><span class="c">&lt;!-- ═══ SECTION NAME ═══ --&gt;</span>
-&lt;<span class="t">section</span> <span class="a">class</span>=<span class="a">"section fade-in"</span> <span class="a">id</span>=<span class="a">"slug"</span>&gt;
-  &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"wrap"</span>&gt;
-    &lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"node"</span> <span class="a">aria-hidden</span>=<span class="a">"true"</span>&gt;&lt;/<span class="t">span</span>&gt;
-    &lt;<span class="t">h2</span>&gt;Section name &lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"aside"</span>&gt;&mdash; optional&lt;/<span class="t">span</span>&gt;&lt;/<span class="t">h2</span>&gt;
+  <section class="std" id="colour"><h2 class="head">Colour</h2>
+    <ul class="grid">
+      <li><i style="background:var(--paper)"></i><b class="lettered">--paper</b><span>#17395d<br>The sheet</span></li><li><i style="background:var(--ink)"></i><b class="lettered">--ink</b><span>#ece8d9<br>Lines and main text</span></li><li><i style="background:var(--ink-2)"></i><b class="lettered">--ink-2</b><span>#cdd3cf<br>Secondary text</span></li><li><i style="background:var(--ink-3)"></i><b class="lettered">--ink-3</b><span>#a9bac2<br>Small labels</span></li><li><i style="background:var(--desk)"></i><b class="lettered">--desk</b><span>#1b1c1e<br>Behind the sheet</span></li>
+    </ul>
+  </section>
 
-    <span class="c">&lt;!-- content --&gt;</span>
+  <section class="std"><h2 class="head">Lettering</h2>
+    <div class="name" style="margin:14px 0 50px"><h1 style="font-size:4.4rem">Skyler Xiao</h1></div>
+    <p class="lettered" style="font-size:1.5rem; color:var(--ink)">Small capitals, for titles, labels and notes</p>
+    <p>Upper and lower case, for anything longer than a line. Both are Short Stack; only the big hatched names and the clock face use Barlow Semi Condensed.</p>
+  </section>
 
-  &lt;/<span class="t">div</span>&gt;
-&lt;/<span class="t">section</span>&gt;</pre>
+  <section class="std" id="lines"><h2 class="head">Lines</h2>
+    <p>What each class means in drawings.js. Dashed always means hidden, on the page as well as in the drawings.</p>
+    <div class="grid">
+      <div><svg viewBox="0 0 190 24" aria-hidden="true"><path class="o" d="M2 12H188"/></svg><b class="lettered">.o</b><span>Outline</span></div>
+      <div><svg viewBox="0 0 190 24" aria-hidden="true"><path class="v" d="M2 12H188"/></svg><b class="lettered">.v</b><span>Visible edge</span></div>
+      <div><svg viewBox="0 0 190 24" aria-hidden="true"><path class="f" d="M2 12H188"/></svg><b class="lettered">.f</b><span>Fine: dimensions, leaders</span></div>
+      <div><svg viewBox="0 0 190 24" aria-hidden="true"><path class="h" d="M2 12H188"/></svg><b class="lettered">.h</b><span>Hidden edge</span></div>
+      <div><svg viewBox="0 0 190 24" aria-hidden="true"><path class="c" d="M2 12H188"/></svg><b class="lettered">.c</b><span>Centre line</span></div>
+      <div><svg viewBox="0 0 190 24" aria-hidden="true"><rect class="v hat" x="2" y="1" width="186" height="22"/></svg><b class="lettered">.hat</b><span>Cut through</span></div>
     </div>
   </section>
 
-  <!-- PROJECT -->
-  <section class="cmp" id="c-project">
-    <p class="cmp-title">Project</p>
-    <p class="cmp-note">
-      An <code>&lt;article&gt;</code> holding a tab and a panel. One panel is open at a time: the
-      tabs hang off the section trace, scrolling moves the focus down them, and clicking one
-      jumps the page to that project&rsquo;s slot so the scroll position and the open panel can
-      never disagree.
-    </p>
-    <p class="cmp-note">
-      The <code>&lt;button&gt;</code> and <code>id</code> pairing is load-bearing, not decoration:
-      <code>aria-controls</code> and <code>aria-labelledby</code> tie tab to panel, and
-      <code>aria-expanded</code> is what a screen reader reads as open or shut &mdash;
-      <code>script.js</code> keeps it in step with <code>.is-open</code>. Give each new project a
-      unique slug and use it in <em>both</em> ids.
-    </p>
-    <p class="cmp-note">
-      Only the first article ships with <code>.is-open</code> and
-      <code>aria-expanded="true"</code>, so the section still reads correctly before any script
-      runs. Without <code>.is-live</code> &mdash; no JS, reduced motion, a narrow or short window
-      &mdash; every panel is simply open and the section is a plain list.
-    </p>
-    <p class="cmp-note">
-      The mark behind the title is the same hatching every mark on the site uses, so there is
-      no colour to choose for a new project &mdash; it gets the hatch like the rest.
-    </p>
-    <p class="cmp-note">
-      Drop the case-study link when there is no page under <code>/projects/</code>, and drop
-      either icon when there is no repo or no live site. If a project has none of the three, omit
-      <code>.project-links</code> altogether rather than leaving an empty flex row.
-    </p>
-    <p class="cmp-note">
-      <strong>Adding one costs a slot.</strong> <code>fits()</code> in <code>script.js</code>
-      only switches live mode on when <code>88 + every tab + the tallest panel + 48</code> fits
-      the window. Each extra project adds a tab to that sum, so past a certain count the section
-      quietly stops being interactive and falls back to the plain list. Nine currently needs
-      ~800px of window height.
-    </p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <article class="project is-open" style="border-top:0">
-          <div class="project-head">
-            <h3 class="project-tab-h">
-              <button class="project-tab" type="button" id="tab-demo"
-                aria-expanded="true" aria-controls="panel-demo">
-                <span class="mark">Project name</span>
-              </button>
-            </h3>
-            <div class="project-links">
-              <a class="project-case" href="#">Case study<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><line x1="6" y1="18" x2="18" y2="6"/><polyline points="9,6 18,6 18,15"/></svg></a>
-              <a class="project-icon" href="#" aria-label="Repository on GitHub"><svg class="icon icon--solid" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.42-4.03-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.19.7.8.58A12 12 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg></a>
-            </div>
-          </div>
-          <div class="project-panel" id="panel-demo" role="region" aria-labelledby="tab-demo">
-            <div class="project-panel-in">
-              <img class="project-shot" src="img/previews/subly.jpg" alt="" width="1200" height="750">
-              <p>One or two sentences on what it does and who it&rsquo;s for.</p>
-              <div class="tags">
-                <span class="tag tag--win">2nd place</span>
-                <span class="tag">Next.js</span>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-<pre>&lt;<span class="t">article</span> <span class="a">class</span>=<span class="a">"project"</span>&gt;
-  &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"project-head"</span>&gt;
-    &lt;<span class="t">h3</span> <span class="a">class</span>=<span class="a">"project-tab-h"</span>&gt;
-      &lt;<span class="t">button</span> <span class="a">class</span>=<span class="a">"project-tab"</span> <span class="a">type</span>=<span class="a">"button"</span> <span class="a">id</span>=<span class="a">"tab-slug"</span>
-        <span class="a">aria-expanded</span>=<span class="a">"false"</span> <span class="a">aria-controls</span>=<span class="a">"panel-slug"</span>&gt;
-        &lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"mark"</span>&gt;Project name&lt;/<span class="t">span</span>&gt;
-      &lt;/<span class="t">button</span>&gt;
-    &lt;/<span class="t">h3</span>&gt;
-    <span class="c">&lt;!-- case study, live site, GitHub, in that order;
-         omit entirely when there are no links --&gt;</span>
-    &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"project-links"</span>&gt;
-      &lt;<span class="t">a</span> <span class="a">class</span>=<span class="a">"project-case"</span> <span class="a">href</span>=<span class="a">"projects/slug/"</span>&gt;Case study&hellip;&lt;/<span class="t">a</span>&gt;
-      &lt;<span class="t">a</span> <span class="a">class</span>=<span class="a">"project-icon"</span> <span class="a">href</span>=<span class="a">"SITE"</span>&gt;&hellip;&lt;/<span class="t">a</span>&gt;
-      &lt;<span class="t">a</span> <span class="a">class</span>=<span class="a">"project-icon"</span> <span class="a">href</span>=<span class="a">"REPO"</span>&gt;&hellip;&lt;/<span class="t">a</span>&gt;
-    &lt;/<span class="t">div</span>&gt;
-  &lt;/<span class="t">div</span>&gt;
-  &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"project-panel"</span> <span class="a">id</span>=<span class="a">"panel-slug"</span>
-       <span class="a">role</span>=<span class="a">"region"</span> <span class="a">aria-labelledby</span>=<span class="a">"tab-slug"</span>&gt;
-    &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"project-panel-in"</span>&gt;
-      &lt;<span class="t">img</span> <span class="a">class</span>=<span class="a">"project-shot"</span> <span class="a">src</span>=<span class="a">"img/previews/slug.jpg"</span>
-           <span class="a">alt</span>=<span class="a">""</span> <span class="a">width</span>=<span class="a">"1200"</span> <span class="a">height</span>=<span class="a">"750"</span> <span class="a">loading</span>=<span class="a">"lazy"</span>&gt;
-      &lt;<span class="t">p</span>&gt;One or two sentences.&lt;/<span class="t">p</span>&gt;
-      &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"tags"</span>&gt;
-        &lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"tag"</span>&gt;Next.js&lt;/<span class="t">span</span>&gt;
-      &lt;/<span class="t">div</span>&gt;
-    &lt;/<span class="t">div</span>&gt;
-  &lt;/<span class="t">div</span>&gt;
-&lt;/<span class="t">article</span>&gt;
+  <section class="std"><h2 class="head">Buttons</h2>
+    <div class="btn-row"><a class="btn btn--primary" href="#top">Visit the live site</a><a class="btn" href="#top"><svg class="icon icon--solid" aria-hidden="true"><use href="#i-github"></use></svg>View the code</a></div>
+  </section>
 
-<span class="c">&lt;!-- all articles live inside --&gt;</span>
-&lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"projects-scroll"</span>&gt;
-  &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"projects-stage"</span>&gt; &hellip; &lt;/<span class="t">div</span>&gt;
-&lt;/<span class="t">div</span>&gt;</pre>
+  <section class="std" id="doodles"><h2 class="head">Doodles</h2>
+    <p>Hover, or tap on a phone, for the easter egg. Place one by hand inside a section's .scatter, and don't line it up with anything:</p>
+    <pre>&lt;div class="dd" data-doodle="cube" style="--x:77%; --y:74px; --s:196px; --r:9deg; --o:.6"&gt;&lt;/div&gt;</pre>
+    <div class="grid">
+      <div><div class="dd" data-doodle="cube"></div><b class="lettered">cube</b></div>
+      <div><div class="dd" data-doodle="dumbbell"></div><b class="lettered">dumbbell</b></div>
+      <div><div class="dd" data-doodle="plate"></div><b class="lettered">plate</b></div>
+      <div><div class="dd" data-doodle="plane"></div><b class="lettered">plane</b></div>
+      <div><div class="dd" data-doodle="paper-plane"></div><b class="lettered">paper-plane</b></div>
+      <div><div class="dd" data-doodle="tornado"></div><b class="lettered">tornado</b></div>
+      <div><div class="dd" data-doodle="shuttle"></div><b class="lettered">shuttle</b></div>
+      <div><div class="dd" data-doodle="racket"></div><b class="lettered">racket</b></div>
+      <div><div class="dd" data-doodle="camera"></div><b class="lettered">camera</b></div>
+      <div><div class="dd" data-doodle="circuit"></div><b class="lettered">circuit</b></div>
+      <div><div class="dd" data-doodle="spiral"></div><b class="lettered">spiral</b></div>
+      <div><div class="dd" data-doodle="spring"></div><b class="lettered">spring</b></div>
+      <div><div class="dd" data-doodle="sine"></div><b class="lettered">sine</b></div>
+      <div><div class="dd" data-doodle="cycloid"></div><b class="lettered">cycloid</b></div>
+      <div><div class="dd" data-doodle="gear"></div><b class="lettered">gear</b></div>
+      <div><div class="dd" data-doodle="cloud"></div><b class="lettered">cloud</b></div>
     </div>
   </section>
 
-  <!-- PROJECT PAGE -->
-  <section class="cmp" id="c-casepage">
-    <p class="cmp-title">Project page</p>
-    <p class="cmp-note">
-      Each project has its own page at <code>projects/&lt;slug&gt;/index.html</code>. To add one, copy an
-      existing folder, rename it, and change the words &mdash; then add a matching row above and a
-      <code>&lt;url&gt;</code> entry in <code>sitemap.xml</code>. The page links back with
-      <code>../../#projects</code> and pulls CSS from <code>../../style.css</code>.
-    </p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <p class="case-eyebrow" style="margin-bottom:6px">2026 &middot; 36 hours</p>
-        <h3 style="font-family:var(--display);font-weight:800;font-size:1.6rem;letter-spacing:-.03em;margin:0 0 6px">Waive</h3>
-        <p style="color:var(--ink-2);margin:0 0 12px;font-size:var(--t-md)">Turning intimidating government notices into plain language.</p>
-        <p style="margin:0;font-size:var(--t-sm)"><span class="mark">2nd place &mdash; STEMINATE Hacks 2026</span></p>
-      </div>
-<pre><span class="c">projects/</span>
-  <span class="c">waive/</span>index.html
-  <span class="c">subly/</span>index.html
-  <span class="c">alarm-clock/</span>index.html
-  <span class="c">snaptex/</span>index.html
-
-<span class="c">&lt;!-- inside each page --&gt;</span>
-&lt;<span class="t">article</span> <span class="a">class</span>=<span class="a">"case"</span>&gt;
-  &lt;<span class="t">a</span> <span class="a">class</span>=<span class="a">"case-back"</span> <span class="a">href</span>=<span class="a">"../../#projects"</span>&gt;&hellip;&lt;/<span class="t">a</span>&gt;
-  &lt;<span class="t">h1</span>&gt;Waive&lt;/<span class="t">h1</span>&gt;
-  &lt;<span class="t">p</span> <span class="a">class</span>=<span class="a">"case-tagline"</span>&gt;&hellip;&lt;/<span class="t">p</span>&gt;
-  &lt;<span class="t">figure</span> <span class="a">class</span>=<span class="a">"case-shot"</span>&gt;&hellip;&lt;/<span class="t">figure</span>&gt;
-  &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"case-grid"</span>&gt;
-    &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"case-body"</span>&gt;&hellip;&lt;/<span class="t">div</span>&gt;
-    &lt;<span class="t">aside</span> <span class="a">class</span>=<span class="a">"case-meta"</span>&gt;&hellip;&lt;/<span class="t">aside</span>&gt;
-  &lt;/<span class="t">div</span>&gt;
-&lt;/<span class="t">article</span>&gt;</pre>
+  <section class="std"><h2 class="head">Project drawings</h2>
+    <p>The full drawing is used on case study pages. data-detail gives the closer crop used in the homepage list, and phones always get a crop.</p>
+    <pre>&lt;div class="view" data-view="waive" data-detail&gt;&lt;/div&gt;</pre>
+    <div class="grid grid--wide">
+      <div><div class="view" data-view="waive"></div><b class="lettered">waive</b></div>
+      <div><div class="view" data-view="alarm-clock"></div><b class="lettered">alarm-clock</b></div>
+      <div><div class="view" data-view="subly"></div><b class="lettered">subly</b></div>
+      <div><div class="view" data-view="courtiq"></div><b class="lettered">courtiq</b></div>
+      <div><div class="view" data-view="snaptex"></div><b class="lettered">snaptex</b></div>
+      <div><div class="view" data-view="tail"></div><b class="lettered">tail</b></div>
+      <div><div class="view" data-view="portfolio"></div><b class="lettered">portfolio</b></div>
+      <div><div class="view" data-view="hiring"></div><b class="lettered">hiring</b></div>
+      <div><div class="view" data-view="citydata"></div><b class="lettered">citydata</b></div>
     </div>
   </section>
-
-  <!-- TIMELINE -->
-  <section class="cmp" id="c-timeline">
-    <p class="cmp-title">Timeline entry</p>
-    <p class="cmp-note">
-      Used by Experience. Each entry is a <code>&lt;details&gt;</code>, so click-to-expand and
-      keyboard operation come from the browser &mdash; no JavaScript, and it still works if
-      <code>script.js</code> fails. Add <code>open</code> to have one expanded on load.
-    </p>
-    <p class="cmp-note">
-      The logo sits on the rail rather than in the grid, so text columns stay aligned whatever
-      the image is. Drop a real logo into <code>img/logos/</code> keeping the filename; square
-      images work best. Keep <code>alt=""</code> &mdash; the organisation is already named in text
-      beside it, so alt text would just repeat it.
-    </p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <div class="timeline">
-          <details class="tl" open>
-            <summary class="tl-head">
-              <img class="tl-logo" src="img/logos/mcgill-athletics.jpg" alt="" width="240" height="240">
-              <span class="tl-role">Role or title</span>
-              <span class="tl-org">Organisation</span>
-              <span class="tl-when">2025 &mdash; now</span>
-              <svg class="icon tl-chev" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6,9 12,15 18,9"/></svg>
-            </summary>
-            <div class="tl-body">
-              <ul><li>What you did, and what changed because of it.</li><li>One line each.</li></ul>
-            </div>
-          </details>
-        </div>
-      </div>
-<pre>&lt;<span class="t">details</span> <span class="a">class</span>=<span class="a">"tl"</span>&gt;
-  &lt;<span class="t">summary</span> <span class="a">class</span>=<span class="a">"tl-head"</span>&gt;
-    &lt;<span class="t">img</span> <span class="a">class</span>=<span class="a">"tl-logo"</span> <span class="a">src</span>=<span class="a">"img/logos/name.jpg"</span>
-         <span class="a">alt</span>=<span class="a">""</span> <span class="a">width</span>=<span class="a">"240"</span> <span class="a">height</span>=<span class="a">"240"</span> <span class="a">loading</span>=<span class="a">"lazy"</span>&gt;
-    &lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"tl-role"</span>&gt;Role&lt;/<span class="t">span</span>&gt;
-    &lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"tl-org"</span>&gt;Organisation&lt;/<span class="t">span</span>&gt;
-    &lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"tl-when"</span>&gt;2025 &mdash; now&lt;/<span class="t">span</span>&gt;
-    &lt;<span class="t">svg</span> <span class="a">class</span>=<span class="a">"icon tl-chev"</span> <span class="a">aria-hidden</span>=<span class="a">"true"</span>&gt;
-      &lt;<span class="t">use</span> <span class="a">href</span>=<span class="a">"#i-chev"</span>&gt;&lt;/<span class="t">use</span>&gt;
-    &lt;/<span class="t">svg</span>&gt;
-  &lt;/<span class="t">summary</span>&gt;
-  &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"tl-body"</span>&gt;
-    &lt;<span class="t">ul</span>&gt;
-      &lt;<span class="t">li</span>&gt;What you did.&lt;/<span class="t">li</span>&gt;
-    &lt;/<span class="t">ul</span>&gt;
-  &lt;/<span class="t">div</span>&gt;
-&lt;/<span class="t">details</span>&gt;
-
-<span class="c">&lt;!-- wrap all entries --&gt;</span>
-&lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"timeline"</span>&gt; &hellip; &lt;/<span class="t">div</span>&gt;</pre>
-    </div>
-  </section>
-
-  <!-- ROW -->
-  <section class="cmp" id="c-row">
-    <p class="cmp-title">Row</p>
-    <p class="cmp-note">Used by Experience, Education and Awards. The left column takes a date range, a year, or a word like &ldquo;Certification&rdquo;.</p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <div class="row" style="border-top:0">
-          <div class="row-when">2025 &mdash; now</div>
-          <div class="row-what">
-            <h3>Role or title <span class="org">&middot; Organisation</span></h3>
-            <p>One sentence on what you did and what changed because of it.</p>
-          </div>
-        </div>
-      </div>
-<pre>&lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"row"</span>&gt;
-  &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"row-when"</span>&gt;2025 &mdash; now&lt;/<span class="t">div</span>&gt;
-  &lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"row-what"</span>&gt;
-    &lt;<span class="t">h3</span>&gt;Role &lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"org"</span>&gt;&middot; Org&lt;/<span class="t">span</span>&gt;&lt;/<span class="t">h3</span>&gt;
-    &lt;<span class="t">p</span>&gt;What you did.&lt;/<span class="t">p</span>&gt;
-  &lt;/<span class="t">div</span>&gt;
-&lt;/<span class="t">div</span>&gt;</pre>
-    </div>
-  </section>
-
-  <!-- PHOTO -->
-  <section class="cmp" id="c-photo">
-    <p class="cmp-title">Photo</p>
-    <p class="cmp-note">A tile in the mosaic. Crop the photo to 3:4 at 720&times;960 and drop it in <code>/img</code>; keep <code>width</code>/<code>height</code> matching the file so the page doesn&rsquo;t jump while it loads, and describe the photo in <code>alt</code>. Each tile&rsquo;s size comes from its place in the mosaic and the photo is cropped to fit, so order matters: the 1st is the large tile, the 5th the wide one. The mosaic is drawn for six; a seventh needs its own area in the template.</p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <div class="gallery">
-          <figure><img src="img/travel-barcelona.jpg" alt="The towers of the Sagrada Família against a clear evening sky" width="720" height="960" loading="lazy"><figcaption>Barcelona</figcaption></figure>
-          <figure><img src="img/travel-tunis.jpg" alt="A narrow whitewashed alley with blue doors and window grilles, the sea at its far end" width="720" height="960" loading="lazy"><figcaption>Tunis</figcaption></figure>
-          <figure><img src="img/travel-pisa.jpg" alt="The Leaning Tower of Pisa above a crowd of visitors on the square" width="720" height="960" loading="lazy"><figcaption>Pisa</figcaption></figure>
-          <figure><img src="img/travel-nara.jpg" alt="Skyler standing beside an antlered deer in a park" width="720" height="960" loading="lazy"><figcaption>Nara</figcaption></figure>
-          <figure><img src="img/travel-shibuya.jpg" alt="Shibuya Crossing under a wide blue sky, lined with lit billboards" width="720" height="960" loading="lazy"><figcaption>Shibuya</figcaption></figure>
-          <figure><img src="img/travel-carthage.jpg" alt="Two Roman columns rising from stone ruins under a bright sun" width="720" height="960" loading="lazy"><figcaption>Carthage</figcaption></figure>
-        </div>
-      </div>
-<pre>&lt;<span class="t">figure</span>&gt;
-  &lt;<span class="t">img</span> <span class="a">src</span>=<span class="a">"img/travel-tunis.jpg"</span> <span class="a">alt</span>=<span class="a">"What the photo shows"</span>
-       <span class="a">width</span>=<span class="a">"720"</span> <span class="a">height</span>=<span class="a">"960"</span> <span class="a">loading</span>=<span class="a">"lazy"</span>&gt;
-  &lt;<span class="t">figcaption</span>&gt;Tunis, Tunisia&lt;/<span class="t">figcaption</span>&gt;
-&lt;/<span class="t">figure</span>&gt;</pre>
-    </div>
-  </section>
-
-  <!-- BUTTONS -->
-  <section class="cmp" id="c-btn">
-    <p class="cmp-title">Buttons</p>
-    <p class="cmp-note">Marker swipes, not boxes. The stroke is a background image on the element, so a button is one tag &mdash; no wrapper spans. Hovering lays down a second, shorter pass. Use <code>--primary</code> once per section at most.</p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <div class="btn-row">
-          <a class="btn btn--primary" href="#">Primary</a>
-          <a class="btn" href="#">Secondary</a>
-          <a class="btn btn--quiet" href="#">Quiet</a>
-        </div>
-      </div>
-<pre>&lt;<span class="t">a</span> <span class="a">class</span>=<span class="a">"btn btn--primary"</span> <span class="a">href</span>=<span class="a">"#"</span>&gt;
-  &lt;<span class="t">svg</span> <span class="a">class</span>=<span class="a">"icon"</span>&gt;&lt;<span class="t">use</span> <span class="a">href</span>=<span class="a">"#i-mail"</span>&gt;&lt;/<span class="t">use</span>&gt;&lt;/<span class="t">svg</span>&gt;Email me
-&lt;/<span class="t">a</span>&gt;
-
-&lt;<span class="t">a</span> <span class="a">class</span>=<span class="a">"btn"</span> <span class="a">href</span>=<span class="a">"#"</span>&gt;Secondary&lt;/<span class="t">a</span>&gt;
-&lt;<span class="t">a</span> <span class="a">class</span>=<span class="a">"btn btn--quiet"</span> <span class="a">href</span>=<span class="a">"#"</span>&gt;Quiet&lt;/<span class="t">a</span>&gt;
-
-<span class="c">&lt;!-- group them --&gt;</span>
-&lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"btn-row"</span>&gt; &hellip; &lt;/<span class="t">div</span>&gt;</pre>
-    </div>
-  </section>
-
-  <!-- MARK -->
-  <section class="cmp" id="c-mark">
-    <p class="cmp-title">Highlight</p>
-    <p class="cmp-note">The same marker, used inline. One per paragraph at most &mdash; it stops meaning anything if everything is highlighted.</p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <p style="margin:0;font-size:var(--t-lg)">I build things that sit between <span class="mark">software and hardware</span>.</p>
-      </div>
-<pre>&lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"mark"</span>&gt;software and hardware&lt;/<span class="t">span</span>&gt;</pre>
-    </div>
-  </section>
-
-  <!-- TAGS -->
-  <section class="cmp" id="c-tag">
-    <p class="cmp-title">Tags</p>
-    <p class="cmp-note"><code>.tag--win</code> picks up the accent &mdash; use it for awards and placings only.</p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <div class="tags">
-          <span class="tag tag--win">2nd place</span>
-          <span class="tag">TypeScript</span>
-          <span class="tag">ESP-32</span>
-          <span class="tag">Hackathon</span>
-        </div>
-      </div>
-<pre>&lt;<span class="t">div</span> <span class="a">class</span>=<span class="a">"tags"</span>&gt;
-  &lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"tag tag--win"</span>&gt;2nd place&lt;/<span class="t">span</span>&gt;
-  &lt;<span class="t">span</span> <span class="a">class</span>=<span class="a">"tag"</span>&gt;TypeScript&lt;/<span class="t">span</span>&gt;
-&lt;/<span class="t">div</span>&gt;</pre>
-    </div>
-  </section>
-
-  <!-- ICONS -->
-  <section class="cmp" id="c-icons">
-    <p class="cmp-title">Icons</p>
-    <p class="cmp-note">All five live in the sprite at the top of <code>index.html</code>. Add one by pasting a <code>&lt;symbol id="i-name"&gt;</code> beside them. Use <code>.icon--solid</code> for filled logo marks like GitHub.</p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <div style="display:flex;gap:24px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--ink-3);text-align:center">
-          <div><svg class="icon" style="width:22px;height:22px;color:var(--ink)" viewBox="0 0 24 24"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><polyline points="22,7 12,14 2,7"/></svg><br>i-mail</div>
-          <div><svg class="icon" style="width:22px;height:22px;color:var(--ink)" viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7,10 12,15 17,10"/><path d="M3 20h18"/></svg><br>i-download</div>
-          <div><svg class="icon" style="width:22px;height:22px;color:var(--ink)" viewBox="0 0 24 24"><line x1="6" y1="18" x2="18" y2="6"/><polyline points="9,6 18,6 18,15"/></svg><br>i-arrow</div>
-          <div><svg class="icon icon--solid" style="width:22px;height:22px;color:var(--ink)" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.42-4.03-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.19.7.8.58A12 12 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg><br>i-github</div>
-          <div><svg class="icon icon--solid" style="width:22px;height:22px;color:var(--ink)" viewBox="0 0 24 24"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg><br>i-linkedin</div>
-        </div>
-      </div>
-<pre>&lt;<span class="t">svg</span> <span class="a">class</span>=<span class="a">"icon"</span>&gt;&lt;<span class="t">use</span> <span class="a">href</span>=<span class="a">"#i-mail"</span>&gt;&lt;/<span class="t">use</span>&gt;&lt;/<span class="t">svg</span>&gt;
-
-<span class="c">&lt;!-- filled logo marks --&gt;</span>
-&lt;<span class="t">svg</span> <span class="a">class</span>=<span class="a">"icon icon--solid"</span>&gt;
-  &lt;<span class="t">use</span> <span class="a">href</span>=<span class="a">"#i-github"</span>&gt;&lt;/<span class="t">use</span>&gt;
-&lt;/<span class="t">svg</span>&gt;</pre>
-    </div>
-  </section>
-
-  <!-- TOKENS -->
-  <section class="cmp" id="c-tokens">
-    <p class="cmp-title">Tokens</p>
-    <p class="cmp-note">Change these in <code>style.css</code> and the whole site follows. If you restyle, re-check text contrast &mdash; the current values are all AA or better on the blueprint ground, and the marker inks all keep white text at 4.9:1 or better. The swatches read the live tokens, so they can&rsquo;t drift from the stylesheet.</p>
-    <div class="cmp-grid">
-      <div class="demo">
-        <div class="swatches">
-          <div class="sw"><i style="background:var(--paper)"></i><span>Paper<code>--paper</code></span></div>
-          <div class="sw"><i style="background:var(--ink)"></i><span>Ink<code>--ink</code></span></div>
-          <div class="sw"><i style="background:var(--ink-2)"></i><span>Ink 2<code>--ink-2</code></span></div>
-          <div class="sw"><i style="background:var(--ink-3)"></i><span>Ink 3<code>--ink-3</code></span></div>
-          <div class="sw"><i style="background:var(--trace)"></i><span>Trace<code>--trace</code></span></div>
-          <div class="sw"><i style="background:repeating-linear-gradient(-45deg,var(--mark-hatch) 0 1px,transparent 1px 5px),var(--mark-wash)"></i><span>Mark<code>--mark-wash</code></span></div>
-          <div class="sw"><i style="background:var(--rule)"></i><span>Rule<code>--rule</code></span></div>
-          <div class="sw"><i style="background:var(--grid-major)"></i><span>Grid<code>--grid</code></span></div>
-        </div>
-      </div>
-<pre><span class="c">/* style.css */</span>
-<span class="a">--paper</span>: #1F4E8C;   <span class="c">/* page ground   */</span>
-<span class="a">--ink</span>:   #F5F8FC;   <span class="c">/* body text     */</span>
-<span class="a">--trace</span>: #9CDDFF;   <span class="c">/* accent        */</span>
-<span class="a">--mark-wash</span>: rgba(156,221,255,.14); <span class="c">/* under the hatch */</span>
-
-<span class="c">/* type + space scales live here too */</span>
-<span class="a">--t-base</span>: 1rem;
-<span class="a">--s-5</span>: 24px;
-<span class="a">--gutter</span>: 76px;  <span class="c">/* trace rail    */</span></pre>
-    </div>
-  </section>
-
+</main>
 </div>
 
+<script src="drawings.js"></script>
 </body>
 </html>

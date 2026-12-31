@@ -1,19 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Subly — Skyler Xiao</title>
   <meta name="description" content="A sublease marketplace for students who move twice a year.">
   <link rel="canonical" href="https://skylerxiao.ca/projects/subly/">
-  <meta name="theme-color" content="#1F4E8C">
-
-  <script>
-    document.documentElement.className = 'js';
-    window.revealFailsafe = setTimeout(function () {
-      document.documentElement.className = 'no-js';
-    }, 4000);
-  </script>
+  <meta name="theme-color" content="#17395d">
 
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://skylerxiao.ca/projects/subly/">
@@ -26,7 +19,7 @@
   <link rel="icon" href="../../favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Short+Stack&display=swap" rel="stylesheet">
   <!-- Relative so the page works served AND opened from disk. -->
   <link rel="stylesheet" href="../../style.css">
 </head>
@@ -44,9 +37,12 @@
   </symbol>
 </svg>
 
-<nav class="nav">
+<div class="sheet">
+<div class="border" aria-hidden="true"></div>
+
+<nav class="nav nav--case">
   <div class="wrap">
-    <a href="../../" class="nav-sig">SX</a>
+    <a href="../../" class="nav-sig">S. Xiao</a>
     <div class="nav-links">
       <a href="../../#projects" class="nav-link">All projects</a>
       <a href="../../#contact" class="nav-link">Contact</a>
@@ -56,16 +52,18 @@
 
 <main>
   <article class="case">
+    <div class="scatter" aria-hidden="true">
+      <div class="dd dd--wide" data-doodle="paper-plane" style="--x:calc(100% - 320px); --y:60px; --s:290px; --r:-6deg"></div>
+      <div class="dd dd--wide" data-doodle="spiral" style="--x:calc(100% - 120px); --y:74%; --s:210px; --r:0deg"></div>
+    </div>
     <div class="wrap">
       <a class="case-back" href="../../#projects"><svg class="icon"><use href="#i-back"></use></svg>Back to projects</a>
 
-      <p class="case-eyebrow">2025 &middot; Side project</p>
-      <h1><span class="mark">Subly</span></h1>
+      <h1>Subly</h1>
       <p class="case-tagline">A sublease marketplace for students who move twice a year.</p>
-      
 
       <figure class="case-shot">
-        <img src="../../img/previews/subly.jpg" alt="Subly interface" width="800" height="500">
+        <div data-view="subly" role="img" aria-label="A map of clustered listings, backed by Postgres with row-level security and triggers that send notifications"></div>
       </figure>
 
       <div class="case-grid">
@@ -74,6 +72,10 @@
           <p>Auth, listing management, and location-based discovery. Supabase handles storage and access rules; the map layer does the searching.</p>
         </div>
         <aside class="case-meta">
+          <div>
+            <h2>When</h2>
+            <p>2025 &middot; Side project</p>
+          </div>
           <div>
             <h2>Role</h2>
             <p>Full stack</p>
@@ -99,20 +101,21 @@
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">
-    <!-- A drawing title block: the labelled box every sheet carries in its
-         bottom-right corner. Fields, not decoration — each cell is true. -->
-    <dl class="title-block">
-      <div class="tb-title"><dt>Title</dt><dd>Subly — Case study</dd></div>
-      <div><dt>Drawn by</dt><dd>S. Xiao</dd></div>
-      <div><dt>Date</dt><dd>2026</dd></div>
-      <div class="tb-wide"><dt>Method</dt><dd>Built by hand — HTML, CSS &amp; JavaScript</dd></div>
-      <div><dt>Scale</dt><dd>NTS</dd></div>
-      <div><dt>Rights</dt><dd>&copy; 2026 Skyler Xiao</dd></div>
-    </dl>
-  </div>
+  <!-- A drawing title block: the labelled box every sheet carries in its
+       bottom-right corner. Fields, not decoration — each cell is true. -->
+  <dl class="title-block">
+    <div class="tb-title"><dt>Title</dt><dd>Subly — Case study</dd></div>
+    <div><dt>Drawn by</dt><dd>S. Xiao</dd></div>
+    <div><dt>Date</dt><dd>2026</dd></div>
+    <div><dt>Scale</dt><dd>NTS</dd></div>
+    <div class="tb-wide"><dt>Method</dt><dd>Built by hand — HTML, CSS &amp; JavaScript</dd></div>
+    <div><dt>Rights</dt><dd>&copy; 2026 Skyler Xiao</dd></div>
+  </dl>
 </footer>
+</div>
 
+<script src="../../drawings.js"></script>
+<script src="../../roll.js"></script>
 <script src="../../script.js"></script>
 </body>
 </html>

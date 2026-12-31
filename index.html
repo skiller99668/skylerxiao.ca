@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,17 +7,21 @@
   <meta name="description" content="Electrical Engineering student at McGill University building software, embedded systems, and data tools.">
   <meta name="author" content="Skyler Xiao">
   <link rel="canonical" href="https://skylerxiao.ca/">
-  <meta name="theme-color" content="#1F4E8C">
+  <meta name="theme-color" content="#17395d">
 
-  <!-- Flag JS as available before first paint, so the reveal animations can
-       start hidden without risking a blank page. If script.js never runs
-       (blocked, failed, errored) it never disarms this timer, and the page
-       falls back to showing everything. -->
+  <!-- First visit: hold the page rolled up until roll.js can unroll it. Decided
+       here, before first paint, so the sheet never flashes flat first. Skipped
+       for returning visitors, links straight to a section, and reduced motion.
+       If roll.js never turns up, the failsafe lays the page flat anyway. -->
   <script>
-    document.documentElement.className = 'js';
-    window.revealFailsafe = setTimeout(function () {
-      document.documentElement.className = 'no-js';
-    }, 4000);
+    (function (root) {
+      try {
+        if (sessionStorage.getItem('unrolled') || location.hash) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      } catch (e) { return; }
+      root.classList.add('rolled-up');
+      window.rollFailsafe = setTimeout(function () { root.classList.remove('rolled-up'); }, 3000);
+    })(document.documentElement);
   </script>
 
   <!-- Open Graph / Twitter -->
@@ -42,7 +46,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Short+Stack&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 
   <script type="application/ld+json">
@@ -69,39 +73,14 @@
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════════════════════════
-     ICON SPRITE — defined once, referenced everywhere.
-     Add an icon: drop a <symbol id="i-name"> here, then use
-       <svg class="icon"><use href="#i-name"></use></svg>
-     ═══════════════════════════════════════════════════════════ -->
+<!-- Icons, defined once: <svg class="icon"><use href="#i-name"></use></svg> -->
 <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <!-- Boil frames. Three copies of one noise field, differing only by seed,
-       so the same path lands in three slightly different places. Cycling
-       them is how hand-drawn animation "boils" — the drawing is the same,
-       the hand is not. numOctaves layers fine grain over the slow wobble,
-       so the line reads as pen rather than as a wavy vector. -->
-  <filter id="boil-1" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-  <filter id="boil-2" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="17" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-  <filter id="boil-3" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="31" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-
   <symbol id="i-github" viewBox="0 0 24 24">
     <path fill="currentColor" stroke="none" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.79-.26.79-.58v-2.23c-3.34.73-4.03-1.42-4.03-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.19.7.8.58A12 12 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
   </symbol>
   <symbol id="i-linkedin" viewBox="0 0 24 24">
     <path fill="currentColor" stroke="none" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>
   </symbol>
-  <!-- Three overlapping dots. Filled flat they merge into one blob, so
-       fill-rule evenodd punches the overlaps out — which is how the mark
-       reads when it has one colour instead of three. -->
   <symbol id="i-letterboxd" viewBox="0 0 24 24">
     <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M1.2 12a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0M6.6 12a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0M12 12a5.4 5.4 0 1 0 10.8 0 5.4 5.4 0 1 0-10.8 0"/>
   </symbol>
@@ -118,142 +97,24 @@
     <path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>
     <polyline points="22,7 12,14 2,7"/>
   </symbol>
-  <symbol id="i-download" viewBox="0 0 24 24">
-    <path d="M12 3v12"/><polyline points="7,10 12,15 17,10"/><path d="M3 20h18"/>
-  </symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24">
-    <line x1="6" y1="18" x2="18" y2="6"/><polyline points="9,6 18,6 18,15"/>
-  </symbol>
   <symbol id="i-chev" viewBox="0 0 24 24">
     <polyline points="6,9 12,15 18,9"/>
   </symbol>
-
-  <!-- ── Margin doodles ──────────────────────────────────────
-       Biro scrawl: the marks you make in a margin while thinking
-       about something else. Each one is a continuous gesture that
-       overshoots and doubles back without ever closing on itself
-       — a lap that lands exactly on the one before it reads as
-       drawn, not as scribbled, so every lap is jittered off the
-       last.
-
-       Generated rather than drawn by hand, from a seeded noise
-       walk, because that irregularity is the whole effect and
-       hand-authored curves come out far too tidy. To reshape
-       one, edit its function in tools/gen-doodles.mjs and paste
-       the output back over this block — don't nudge the numbers
-       here, they are output and won't survive the next re-emit.
-
-       Stroke only, no fills: these are lines, not figures. Stroke
-       styling lives in CSS; `currentColor` picks up --pencil.    -->
-
-  <!-- Fast oval scrawl, laps drifting off each other. -->
-  <symbol id="d-scrawl" viewBox="0 0 100 100">
-    <path d="M82.8 49.6C82.1 51.1 80.7 55.8 78.7 58.4C76.7 61 74 63.4 70.8 65.3C67.7 67.1 63.9 68.4 59.8 69.5C55.6 70.6 50.5 72.5 46 71.8C41.4 71.1 36.8 67.1 32.6 65.3C28.3 63.5 23.6 63 20.6 61.1C17.6 59.2 15.6 56.3 14.7 53.8C13.8 51.4 13.8 48.8 15.4 46.6C17 44.3 21.1 42.6 24.3 40.4C27.5 38.3 31 35.4 34.6 33.6C38.2 31.8 42.1 30 46.1 29.7C50 29.5 54.3 31.2 58.1 32.1C61.9 33 66.6 33.4 69 35.1C71.4 36.8 71.4 39.4 72.4 42C73.5 44.6 75.5 47.5 75.2 50.5C74.9 53.6 72 57.1 70.7 60.2C69.5 63.3 69.8 67 67.6 69.2C65.4 71.3 61 72.5 57.4 73C53.8 73.4 49.7 72.2 45.8 71.8C41.9 71.3 37.5 71.8 34.1 70.3C30.7 68.7 27.8 65.3 25.6 62.6C23.3 59.9 22.1 57.1 20.6 54.3C19.1 51.6 15.9 48.7 16.3 46.3C16.7 43.8 20.1 41.7 23.1 39.6C26.1 37.6 30.4 35.2 34.4 34.1C38.4 32.9 42.9 32.4 47.3 32.5C51.7 32.5 56.9 33.6 60.9 34.3C64.9 35 67.9 35.3 71.2 36.8C74.5 38.3 78.5 40.6 80.6 43.2C82.7 45.8 84.1 49.2 83.8 52.4C83.4 55.5 81 59.2 78.3 62C75.7 64.8 71.6 67.3 67.9 69.2C64.2 71.2 60.2 73.1 56.3 73.6C52.4 74 48.6 72.7 44.6 71.9C40.7 71.1 35.6 70.2 32.5 68.9C29.4 67.5 28.1 66.2 26.1 63.8C24.2 61.5 21.7 57.7 20.9 54.8C20.2 52 20.6 49.2 21.7 46.6C22.8 43.9 25.5 41.1 27.6 39.1C29.7 37 31.4 35.4 34.4 34.2C37.5 33.1 42.2 32.3 46 32.2C49.8 32.1 53.6 32.5 57.2 33.6C60.9 34.7 65.1 37.2 68 39C70.9 40.7 72.4 41.8 74.4 44.1C76.4 46.3 79.6 49.7 80.1 52.5C80.7 55.4 79.5 58.5 77.6 61C75.6 63.6 72 65.8 68.3 67.8C64.7 69.7 60.1 71.1 55.6 72.5C51.1 73.9 45.7 76.4 41.5 76.3C37.3 76.1 34 73.5 30.3 71.7C26.6 69.8 21.5 67.9 19.5 65.2C17.4 62.5 18.4 58.7 18 55.7C17.7 52.6 16.3 49.3 17.5 46.7C18.7 44.2 22 42.4 25.1 40.4C28.3 38.4 32.7 36.1 36.3 34.8C39.8 33.6 42.9 32.7 46.2 33.1C49.5 33.5 52.8 36 56.2 37.1C59.7 38.1 64.5 37.8 66.8 39.4C69 41 68.3 44.2 69.6 46.7C70.8 49.1 73.7 51.5 74.2 53.9C74.7 56.2 74.2 58.6 72.4 60.8C70.5 63.1 65.9 65.5 63.1 67.4C60.2 69.3 58.5 71.1 55.4 72.3C52.4 73.5 46.5 74.1 44.7 74.5"/>
-  </symbol>
-
-  <!-- Spiral wound outward from the middle. -->
-  <symbol id="d-coil" viewBox="0 0 100 100">
-    <path d="M52.8 50C52.9 50.2 53.3 50.8 53.3 51.2C53.3 51.6 52.9 51.9 52.7 52.4C52.4 52.8 52.4 53.5 52 54C51.6 54.5 51 54.9 50.3 55.4C49.5 55.9 48.4 56.9 47.5 57C46.5 57.1 45.1 56.7 44.5 56.1C43.8 55.4 43.9 54.1 43.4 53.2C42.9 52.4 42.1 51.8 41.6 50.8C41 49.8 39.9 48.3 40.1 47.3C40.3 46.3 42.1 45.8 42.9 44.8C43.7 43.9 43.9 42.7 44.8 41.7C45.7 40.8 46.9 39.4 48.2 39C49.5 38.6 51.2 39 52.6 39.4C54 39.7 54.9 40.6 56.6 41.1C58.2 41.6 61.4 41.2 62.5 42.2C63.6 43.3 62.6 45.8 63 47.5C63.4 49.2 64.7 50.7 64.9 52.5C65.2 54.3 65.3 56.9 64.3 58.3C63.2 59.8 60.5 60.1 58.8 61.3C57.2 62.5 56.1 64.8 54.3 65.5C52.5 66.3 50.1 65.8 47.9 65.8C45.7 65.7 43.1 66.1 40.9 65.4C38.8 64.6 36.6 63.1 35.2 61.4C33.8 59.7 33.3 57.4 32.3 55.2C31.2 53.1 29.2 50.9 28.8 48.5C28.4 46.1 29 43.2 29.9 40.8C30.8 38.3 32.3 35.6 34.3 33.7C36.3 31.8 39.2 30.5 41.9 29.5C44.6 28.5 47.7 27.6 50.6 27.7C53.4 27.8 56.3 29 59.1 30C61.9 31.1 64.8 32.1 67.2 33.8C69.5 35.6 71.7 38.1 73.1 40.6C74.5 43.2 75.2 46.3 75.6 49.4C76.1 52.4 76.6 56 75.8 58.9C74.9 61.9 72.6 64.8 70.4 67.3C68.2 69.7 65.4 71.7 62.4 73.6C59.4 75.5 55.9 78.1 52.4 78.6C48.8 79.2 44.7 78 41 77C37.3 76 33.2 75.1 30.2 72.9C27.2 70.7 25.5 67.1 23.3 64C21.1 60.8 18.1 57.6 17.1 54C16.1 50.3 16.1 45.9 17 42C17.9 38.2 19.8 34.2 22.3 30.9C24.7 27.7 28.1 24.5 31.7 22.5C35.3 20.5 39.8 19.9 44 19C48.3 18.2 52.9 16.8 57.1 17.4C61.2 18.1 65.4 20.5 69 22.8C72.7 25 76.1 27.7 79.1 30.9C82.2 34.1 85.9 37.7 87.3 41.8C88.7 45.9 88 50.8 87.5 55.3C87 59.9 86.7 65.1 84.5 69C82.2 72.9 77.8 76.1 73.9 78.9C70 81.7 65.6 83.9 60.9 85.6C56.2 87.3 51 88.9 45.9 88.9C40.7 89 34.6 88.1 30.2 85.8C25.7 83.5 22.2 79 19 75.1C15.7 71.3 12.6 67.2 10.7 62.7C8.7 58.2 7.5 53 7.4 48C7.4 43.1 9.8 35.5 10.3 32.9"/>
-  </symbol>
-
-  <!-- Squiggle, no two humps the same. -->
-  <symbol id="d-wave" viewBox="0 0 100 100">
-    <path d="M7 49.6C7.3 50.8 8.2 54.5 8.9 57.1C9.5 59.6 10.1 62.9 10.7 64.9C11.4 66.8 12 68.3 12.6 68.9C13.2 69.5 13.9 69.6 14.5 68.4C15.1 67.3 15.7 64.3 16.3 61.7C17 59.2 17.6 56.5 18.2 53.3C18.8 50.1 19.5 45.8 20.1 42.4C20.7 39.1 21.3 35.5 22 33.2C22.6 30.9 23.2 29.6 23.8 28.7C24.4 27.7 25.1 26.3 25.7 27.5C26.3 28.7 26.9 33 27.6 36.1C28.2 39.1 28.8 42.5 29.4 45.9C30.1 49.2 30.7 52.9 31.3 56.1C31.9 59.3 32.6 62.3 33.2 65C33.8 67.7 34.4 71 35 72.2C35.7 73.3 36.3 72.8 36.9 72C37.5 71.2 38.2 69.7 38.8 67.2C39.4 64.8 40 60.6 40.7 57.2C41.3 53.8 41.9 50 42.5 46.6C43.1 43.2 43.8 39.2 44.4 36.8C45 34.4 45.6 33.6 46.3 32.3C46.9 31.1 47.5 29.2 48.1 29.3C48.8 29.5 49.4 31.1 50 33.1C50.6 35.1 51.2 38.3 51.9 41.4C52.5 44.6 53.1 48.9 53.7 51.9C54.4 54.9 55 57 55.6 59.5C56.2 62 56.9 65.4 57.5 66.8C58.1 68.2 58.7 68.2 59.3 67.9C60 67.6 60.6 66.7 61.2 65.1C61.8 63.5 62.5 60.6 63.1 58.3C63.7 56 64.3 53.6 65 51.1C65.6 48.7 66.2 45.4 66.8 43.4C67.4 41.4 68.1 40.7 68.7 39.2C69.3 37.7 69.9 34.5 70.6 34.4C71.2 34.3 71.8 37.3 72.4 38.6C73.1 39.8 73.7 40.1 74.3 41.8C74.9 43.5 75.6 46.8 76.2 48.8C76.8 50.8 77.4 51.9 78 53.9C78.7 55.8 79.3 59.2 79.9 60.4C80.5 61.7 81.2 61.1 81.8 61.3C82.4 61.5 83 62 83.7 61.5C84.3 61 84.9 60.1 85.5 58.4C86.1 56.7 86.8 53.4 87.4 51.4C88 49.5 88.6 48.4 89.3 46.7C89.9 44.9 90.5 42.3 91.1 41C91.8 39.7 92.7 39.4 93 39.1"/>
-  </symbol>
-
-  <!-- Scratched asterisk, arms overshooting the cross. -->
-  <symbol id="d-burst" viewBox="0 0 100 100">
-    <path d="M41.2 45.8C42.6 45.8 46.7 45.8 49.5 45.8C52.2 45.9 55 46 57.8 46.2C60.5 46.4 63.3 46.9 66.1 47.2C68.8 47.4 71.6 47.6 74.3 47.9C77.1 48.2 81.2 48.8 82.6 49M45.9 43.1C47 44 50.3 46.8 52.2 48.8C54.2 50.9 55.7 53.3 57.6 55.5C59.5 57.7 61.2 59.9 63.4 61.8C65.5 63.7 68.4 64.8 70.4 66.9C72.3 69 74.3 73 75 74.3M50.1 41C50.3 42.4 50.9 46.6 51.2 49.4C51.6 52.2 52.3 55 52.4 57.8C52.4 60.6 51.7 63.4 51.7 66.2C51.8 69 52.5 71.8 52.7 74.6C52.9 77.4 52.7 81.6 52.7 83M58.6 43.9C57.4 45.1 53.9 48.4 51.7 50.7C49.5 53 47.6 55.7 45.3 57.9C43 60.2 39.9 61.7 37.8 64.1C35.7 66.6 34.9 70.3 32.8 72.7C30.7 75.1 26.3 77.7 25.1 78.6M56.2 49.9C54.8 50 50.6 50.5 47.8 50.3C44.9 50.1 42 48.5 39.2 48.8C36.4 49.1 33.7 51.4 31 52C28.2 52.6 25.4 52.6 22.5 52.5C19.7 52.3 15.4 51.4 14 51.2M54.7 52.7C53.4 51.7 49.5 48.5 46.7 46.6C43.9 44.8 40.5 43.6 37.9 41.5C35.2 39.5 33.4 36.5 30.9 34.3C28.4 32.1 25.1 30.8 22.7 28.5C20.3 26.1 17.8 21.5 16.8 20.1M50 55.8C50 54.2 50.3 49.3 49.9 46.1C49.4 43 47.8 39.9 47.3 36.7C46.8 33.5 46.9 30.3 46.8 27.1C46.8 23.9 47.1 20.7 47.2 17.5C47.2 14.3 47.2 9.5 47.2 7.9M45.5 56.9C46.8 55.8 50.9 52.8 53.3 50.5C55.7 48.2 57.6 45.3 60.1 43.1C62.5 40.8 65.7 39.3 68 36.9C70.4 34.5 71.7 31 74 28.6C76.4 26.2 80.8 23.6 82.2 22.6"/>
-  </symbol>
-
-  <!-- Loop-de-loop chain, the kind that fills a margin. -->
-  <symbol id="d-loops" viewBox="0 0 100 100">
-    <path d="M24.1 52.6C24.1 53.3 24.2 55.4 24.3 56.7C24.4 58 24.9 59.1 24.5 60.4C24.1 61.6 22.8 63.2 21.8 64.2C20.9 65.1 19.7 65.6 18.8 66.2C18 66.7 17.7 67.2 16.6 67.5C15.5 67.9 13.6 68.4 12.3 68.3C11 68.2 9.9 67.6 8.9 66.8C8 66.1 7.5 64.8 6.8 63.9C6.1 63 5.1 62.8 4.7 61.6C4.4 60.5 4.5 58.5 4.6 56.9C4.7 55.4 4.9 53.7 5.2 52.3C5.6 50.9 6.2 49.6 6.8 48.6C7.4 47.6 7.8 47.1 8.8 46.2C9.9 45.2 11.6 43.9 13.2 43C14.9 42.1 16.7 41 18.6 40.9C20.4 40.7 22.6 41.8 24.2 42C25.8 42.2 26.5 41.6 27.9 42.1C29.3 42.6 31.3 44 32.7 45C34.2 46.1 35.5 47 36.5 48.4C37.4 49.9 38 52.3 38.5 53.6C39 55 39.4 55.3 39.5 56.5C39.7 57.7 39.5 59.4 39.2 60.9C38.9 62.3 38.4 64.1 37.8 65.3C37.3 66.4 36.5 67 35.6 67.6C34.8 68.3 33.7 69.2 32.7 69.4C31.6 69.6 30.4 69.1 29.4 69C28.5 69 28.1 69.4 27.2 69.1C26.3 68.9 24.9 68 24 67.4C23.2 66.8 22.5 66.7 22.1 65.6C21.7 64.5 21.7 62.1 21.5 60.7C21.3 59.3 21 58.3 21.1 57.3C21.2 56.4 21.4 55.7 21.9 54.8C22.5 53.9 23.5 52.7 24.4 51.8C25.2 50.8 26.2 50 26.9 49.2C27.7 48.4 27.8 47.7 29 47C30.2 46.2 32.5 45 34 44.8C35.4 44.5 36.6 45.4 37.8 45.5C38.9 45.7 40 45.3 41.1 45.5C42.2 45.8 43.4 46.2 44.4 46.9C45.3 47.7 46.4 49.1 47 50C47.5 50.8 47.3 51.3 47.7 52.1C48.2 52.8 49.4 53.6 49.7 54.4C50.1 55.3 49.9 56.3 49.8 57.2C49.7 58 49.3 58.7 49 59.6C48.7 60.5 48.7 61.8 48.1 62.6C47.5 63.4 46.3 64.3 45.5 64.5C44.7 64.6 44.3 63.4 43.3 63.3C42.3 63.2 40.4 64.1 39.5 63.9C38.5 63.6 38.5 62.2 37.7 61.7C36.9 61.1 35.3 61.5 34.7 60.5C34.1 59.5 34.2 57 33.9 55.6C33.6 54.2 33.2 53.2 33 51.9C32.9 50.7 32.8 49.2 33.1 47.9C33.4 46.6 34 45.1 34.8 44C35.5 42.9 36.7 42.4 37.8 41.5C38.8 40.7 39.8 39.5 41.3 38.7C42.7 38 45.1 37.3 46.7 36.9C48.3 36.5 49.3 36.4 50.9 36.5C52.4 36.5 54.3 36.9 55.9 37.2C57.6 37.4 59.5 37.4 60.8 38.2C62 39 62.2 41 63.3 42C64.3 43 66.3 43 66.9 44.2C67.6 45.3 66.9 47.3 67.1 48.8C67.2 50.3 68.1 51.6 67.9 53.1C67.6 54.5 66.3 56.3 65.6 57.5C64.8 58.6 64.4 59.3 63.6 59.9C62.7 60.4 61.8 60.3 60.5 60.8C59.1 61.3 56.5 62.7 55.3 62.9C54.1 63.2 54.1 62.6 53.2 62.1C52.2 61.6 50.8 60.9 49.8 60C48.8 59.2 48 58.2 47.3 56.9C46.5 55.7 45.3 54 45.1 52.4C44.8 50.9 45.6 49.1 45.8 47.7C45.9 46.3 45.6 45.4 46.1 44.3C46.6 43.2 47.8 42.3 48.6 41.1C49.4 40 49.9 38.3 51 37.4C52.1 36.6 53.7 36.2 55.2 35.8C56.7 35.4 58.5 35.1 60.1 34.8C61.7 34.6 63.5 34 64.9 34.3C66.3 34.5 67.2 35.7 68.4 36.5C69.6 37.3 71 38.4 72 39.2C72.9 40.1 73.4 40.8 74.3 41.6C75.1 42.5 76.6 43.1 77.1 44.1C77.5 45.2 76.7 46.5 76.7 48C76.8 49.4 77.3 51.7 77.2 52.7C77.1 53.8 76.5 53.7 75.9 54.4C75.4 55 74.7 55.9 74.1 56.8C73.6 57.7 73.2 59 72.4 59.6C71.6 60.1 70.3 60.3 69.4 60.1C68.5 59.9 68.1 58.9 67.2 58.4C66.3 58 64.7 57.8 64.1 57.5C63.5 57.1 63.7 57.2 63.5 56.5C63.2 55.9 62.6 54.4 62.4 53.6C62.3 52.8 62.4 52.6 62.4 51.6C62.3 50.6 61.7 48.8 62.3 47.8C62.8 46.9 64.8 46.8 65.5 46.1C66.3 45.4 66.2 44.4 66.8 43.6C67.5 42.9 68.5 42.1 69.7 41.7C70.8 41.2 73 41.1 73.6 41"/>
-  </symbol>
-
-  <!-- Ring gone round twice and a half. -->
-  <symbol id="d-ring" viewBox="0 0 100 100">
-    <path d="M83.5 50.2C83.4 52.2 83.9 58.1 82.9 61.9C81.8 65.7 79.7 69.7 77.4 72.9C75.1 76.2 72.3 79.1 69 81.3C65.6 83.6 61.2 86 57.3 86.4C53.3 86.8 49.3 84.7 45.3 83.9C41.3 83.1 36.7 83.6 33.3 81.8C29.9 80.1 27.3 76.4 24.9 73.5C22.5 70.5 20 67.5 18.8 64.1C17.6 60.7 17.4 56.6 17.7 53.1C17.9 49.5 19.4 46.2 20.6 43C21.8 39.8 22.8 36.6 24.7 33.7C26.6 30.9 29.4 28.5 32 26C34.6 23.6 37.1 20.7 40.3 19.2C43.5 17.6 47.3 17 51.1 16.9C54.9 16.8 59.7 16.9 63.2 18.5C66.7 20 68.9 23.6 71.9 26C74.9 28.5 79 30.1 81.1 33.2C83.2 36.3 83.7 40.6 84.5 44.6C85.3 48.6 86.5 53 85.9 57C85.3 61 83.3 65.3 81.1 68.4C78.9 71.6 75.6 73.5 72.6 75.8C69.6 78.1 66.6 81.4 63 82.1C59.5 82.8 55 80.2 51.4 80C47.8 79.7 44.5 81.2 41.2 80.6C37.9 80 34 78.4 31.6 76.2C29.1 74 28.3 70.4 26.4 67.5C24.6 64.5 21.7 61.6 20.5 58.3C19.3 55.1 18.9 51.4 19.2 47.9C19.5 44.5 20.8 41.2 22.2 37.9C23.6 34.6 25.4 31.5 27.5 28.2C29.6 24.9 31.5 20.2 34.9 18.3C38.2 16.4 43.4 16.9 47.5 16.9C51.7 16.8 55.6 17.3 59.5 18.2C63.4 19.1 67.9 20 71 22.2C74.1 24.3 76.2 28.2 78.1 31.3C80 34.5 81.5 37.5 82.4 40.9C83.2 44.3 83.2 48.3 83.2 51.8C83.3 55.4 83.8 59.2 82.6 62.3C81.4 65.4 78.3 67.8 75.9 70.3C73.5 72.8 71 75.2 68.3 77.2C65.5 79.2 62.8 81.5 59.5 82.4C56.3 83.4 52.4 83.2 48.8 82.8C45.3 82.3 41.5 81 38.2 79.5C35 78 31.9 76.3 29.1 73.8C26.2 71.4 22.7 68.3 21.2 64.8C19.6 61.3 20 57.1 19.7 53.1C19.4 49.1 19.3 42.9 19.2 40.9"/>
-  </symbol>
-
-  <!-- Hard zigzag, one flick back and forth. -->
-  <symbol id="d-zigzag" viewBox="0 0 100 100">
-    <path d="M8.6 28.2L13.6 73L19.7 26.7L28 71.7L35.1 23.8L41.1 73.9L47.3 22.1L53.1 70.4L60.9 24.3L66.9 73.8L71.9 22.2L80 69.7L84.9 23L91.9 75.9"/>
-  </symbol>
-
-  <!-- Blotted-out blob, filled row by row. -->
-  <symbol id="d-blob" viewBox="0 0 100 100">
-    <path d="M49.6 25.1C47.2 25.5 31.5 26.4 35.2 27.3C38.9 28.2 73.1 29.5 71.7 30.4C70.3 31.3 25.9 31.8 26.5 32.7C27.2 33.6 76.8 34.9 75.7 35.9C74.7 36.8 19.6 37.6 20.3 38.5C20.9 39.4 80 40.4 79.7 41.2C79.4 42 17.7 42.4 18.5 43.3C19.3 44.3 84.5 45.9 84.5 46.9C84.5 47.9 19 48.4 18.5 49.3C18 50.2 81.7 51.4 81.3 52.4C81 53.4 16.7 54.4 16.6 55.2C16.4 56.1 80 56.8 80.3 57.5C80.7 58.3 18.7 58.9 18.6 59.7C18.5 60.5 78.8 61.5 79.6 62.5C80.4 63.4 24.2 64.5 23.3 65.4C22.5 66.2 72.8 66.8 74.4 67.8C76.1 68.8 35.4 70.3 33.2 71.4C31 72.4 56.6 73.7 61.3 74.1"/>
-  </symbol>
-
-  <!-- Arrow with a bent shaft and a two-stroke head. -->
-  <symbol id="d-arrow" viewBox="0 0 100 100">
-    <path d="M10 72C11 71.8 14.1 71.4 16.2 70.8C18.2 70.2 20.3 69.4 22.3 68.5C24.4 67.6 26.4 66 28.5 65.4C30.6 64.8 32.6 65.3 34.7 64.7C36.7 64 38.8 62.3 40.8 61.3C42.9 60.4 44.9 60.1 47 59C49.1 57.9 51.1 56.2 53.2 54.8C55.2 53.4 57.3 52.2 59.3 50.8C61.4 49.4 63.4 48.1 65.5 46.3C67.6 44.5 69.6 42.1 71.7 40.2C73.7 38.3 75.8 36.2 77.8 34.7C79.9 33.2 83 31.6 84 31M63 27L84 31M78 51L84 31"/>
-  </symbol>
-
-  <!-- Spiky star, reach alternating. -->
-  <symbol id="d-star" viewBox="0 0 100 100">
-    <path d="M50 7.5L55.2 35.8L76.3 18.6L63.2 42.4L91.8 42.6L64.7 52.6L87.2 71.4L59.4 61.2L62.6 84.7L50 66.5L35.5 89.8L41.1 60.6L16.3 69.4L32.1 53.2L11.3 43.2L38.8 43.5L25.4 20.6L44.4 34.5L50 7.8"/>
-  </symbol>
-
-  <!-- Tangle, a walk that keeps knotting on itself. -->
-  <symbol id="d-tangle" viewBox="0 0 100 100">
-    <path d="M54.6 49.3C54.5 49.5 54.6 50.9 53.7 50.4C52.8 49.9 50.3 47.3 49.4 46.4C48.5 45.5 48.5 44.8 48.2 44.8C48 44.8 49 45.1 48.2 46.4C47.5 47.7 45.3 50.6 43.7 52.5C42.1 54.5 39.6 56 38.7 57.9C37.7 59.8 37.9 61.6 37.9 63.8C37.9 66.1 37.3 69.7 38.5 71.4C39.6 73.2 43.2 72.9 45 74.3C46.7 75.7 47.9 78.5 49 79.9C50.1 81.3 51.1 82.6 51.5 82.6C51.9 82.6 51.4 81.6 51.1 79.7C50.9 77.8 50.7 74.4 50 71.4C49.3 68.4 48.2 65.2 47 61.5C45.9 57.8 44 52.9 43.1 49.4C42.2 45.9 42.3 43.2 41.6 40.6C40.8 38.1 39.7 36.5 38.7 34.2C37.7 32 36.5 28.6 35.5 27.1C34.5 25.5 34 26.2 32.8 25C31.5 23.7 29.2 20.9 28.1 19.4C27.1 18 27.3 17.8 26.4 16.5C25.4 15.2 23.1 13 22.6 11.6C22.1 10.2 23.3 9 23.2 8.1C23 7.2 21.9 5.7 21.5 6C21.2 6.3 21.5 8.1 20.9 10.1C20.2 12.2 18.4 15.9 17.5 18.1C16.6 20.4 15.8 22.5 15.3 23.6C14.8 24.8 13.9 25.2 14.5 25C15 24.8 17.7 22.7 18.4 22.3C19.1 21.9 18.2 22.3 18.6 22.5C19 22.7 20 23.6 20.8 23.6C21.5 23.6 23.1 22.6 23.4 22.6C23.6 22.6 22.3 22.3 22.3 23.6C22.4 25 22.6 28.7 23.7 30.6C24.9 32.5 27 32.9 29.1 34.9C31.1 36.9 34 39.3 35.9 42.5C37.7 45.7 39.4 49.9 40.3 54.1C41.3 58.3 41.8 63 41.8 67.7C41.7 72.5 41.1 78.7 39.9 82.6C38.7 86.6 35.3 89.3 34.6 91.2C34 93.1 35.5 93.8 36.1 94C36.7 94.2 37.4 93.4 38.2 92.4C39 91.4 39.6 90.4 41 88.2C42.4 85.9 44.1 82 46.7 79.1C49.3 76.1 52.9 72.5 56.6 70.6C60.4 68.7 66.1 68.7 69.2 67.6C72.2 66.5 73.4 65.8 75 64.2C76.7 62.5 77.5 60.1 79.3 57.7C81 55.3 84.6 52.3 85.5 49.6C86.4 47 85.1 43.4 84.8 41.6C84.5 39.8 84.3 40.1 83.9 38.9C83.4 37.6 83.2 36.3 82 34.3C80.7 32.2 77.8 29.4 76.6 26.6C75.3 23.7 75.3 20 74.5 17.2C73.8 14.4 73.4 11.3 71.9 9.7C70.4 8.1 68.1 8.2 65.7 7.7C63.3 7.1 59.7 6.5 57.3 6.3C55 6.1 52.9 6.3 51.6 6.5C50.4 6.7 51 6.7 49.9 7.5C48.7 8.3 47 9.9 44.9 11.3C42.7 12.7 39 14.9 37 15.9C34.9 16.9 34 15.7 32.8 17.2C31.7 18.7 31.2 22.8 30 24.8C28.8 26.9 26.4 27.2 25.6 29.5C24.8 31.8 25 35.1 25.1 38.6C25.1 42.2 26.2 47.9 25.8 51.1C25.5 54.3 24.4 56.5 23.1 57.9C21.8 59.2 19.4 59.3 18.2 59C17 58.7 15.9 56.6 15.8 56C15.6 55.4 16 55.5 17.2 55.3C18.4 55.1 22 54.7 22.9 54.6"/>
-  </symbol>
-
-  <!-- Highlighter swipe. Filled, unlike every shape above. -->
-  <symbol id="d-swipe" viewBox="0 0 100 100">
-    <path d="M95 37.6C94 37.7 91 38.8 89 38.5C87 38.3 85 36.2 83 35.9C81 35.6 79 37.3 77 36.7C75 36.2 73 33.4 71 32.5C69 31.6 67 31.3 65 31.2C63 31 61 31.4 59 31.7C57 32.1 55 33.4 53 33.3C51 33.1 49 31.1 47 31C45 30.8 43 32.1 41 32.5C39 32.8 37 33.2 35 33.2C33 33.3 31 31.9 29 32.7C27 33.4 25 37.2 23 37.8C21 38.5 19 36 17 36.5C15 36.9 13 40.5 11 40.7C9 40.9 6 34.7 5 37.7C4 40.8 4 54.8 5 58.9C6 63 9 61.4 11 62.3C13 63.3 15 64.5 17 64.8C19 65.2 21 63.8 23 64.3C25 64.8 27 67.1 29 67.7C31 68.4 33 68 35 68C37 68 39 68.1 41 67.9C43 67.7 45 66.5 47 66.8C49 67.1 51 69.8 53 69.6C55 69.4 57 65.9 59 65.6C61 65.3 63 67.6 65 67.7C67 67.9 69 66.8 71 66.5C73 66.2 75 67 77 66C79 65.1 81 61.7 83 61C85 60.3 87 62.4 89 62C91 61.5 94 58.9 95 58.3Z"/>
+  <symbol id="plate-ring" viewBox="0 0 280 280">
+    <path class="n hat" fill-rule="evenodd" d="M140 18A122 122 0 0 1 140 262A122 122 0 0 1 140 18ZM140 42A98 98 0 0 0 140 238A98 98 0 0 0 140 42Z"/>
+    <circle class="o" cx="140" cy="140" r="122"/><circle class="v" cx="140" cy="140" r="98"/>
+    <circle class="v" cx="217" cy="217" r="4"/><circle class="v" cx="63" cy="217" r="4"/><circle class="v" cx="63" cy="63" r="4"/><circle class="v" cx="217" cy="63" r="4"/>
+    <path class="c" d="M4 140H38M242 140H276M140 4V38M140 242V276"/>
   </symbol>
 </svg>
 
-<!-- ═══ MARGIN DOODLES ═══
-     Purely decorative, so aria-hidden. They sit faint against the paper and
-     firm up under the cursor — no links, no images, nothing to click.
-
-     Three <use> of one symbol per doodle: the boil frames. CSS gives each a
-     different noise seed and shows one at a time. -->
-<div class="doodles doodles--margin" aria-hidden="true">
-  <svg class="doodle doodle--01" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-coil"></use><use class="frame frame-2" href="#d-coil"></use><use class="frame frame-3" href="#d-coil"></use></svg>
-  <svg class="doodle doodle--02 doodle--under" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-blob"></use><use class="frame frame-2" href="#d-blob"></use><use class="frame frame-3" href="#d-blob"></use></svg>
-  <svg class="doodle doodle--03 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-burst"></use><use class="frame frame-2" href="#d-burst"></use><use class="frame frame-3" href="#d-burst"></use></svg>
-  <svg class="doodle doodle--04 doodle--under" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-wave"></use><use class="frame frame-2" href="#d-wave"></use><use class="frame frame-3" href="#d-wave"></use></svg>
-  <svg class="doodle doodle--05" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-burst"></use><use class="frame frame-2" href="#d-burst"></use><use class="frame frame-3" href="#d-burst"></use></svg>
-  <svg class="doodle doodle--06 doodle--lit doodle--under" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-loops"></use><use class="frame frame-2" href="#d-loops"></use><use class="frame frame-3" href="#d-loops"></use></svg>
-  <svg class="doodle doodle--07" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-burst"></use><use class="frame frame-2" href="#d-burst"></use><use class="frame frame-3" href="#d-burst"></use></svg>
-  <svg class="doodle doodle--08" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-ring"></use><use class="frame frame-2" href="#d-ring"></use><use class="frame frame-3" href="#d-ring"></use></svg>
-  <svg class="doodle doodle--09" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-burst"></use><use class="frame frame-2" href="#d-burst"></use><use class="frame frame-3" href="#d-burst"></use></svg>
-  <svg class="doodle doodle--10" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-ring"></use><use class="frame frame-2" href="#d-ring"></use><use class="frame frame-3" href="#d-ring"></use></svg>
-  <svg class="doodle doodle--11 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-coil"></use><use class="frame frame-2" href="#d-coil"></use><use class="frame frame-3" href="#d-coil"></use></svg>
-  <svg class="doodle doodle--12 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-wave"></use><use class="frame frame-2" href="#d-wave"></use><use class="frame frame-3" href="#d-wave"></use></svg>
-  <svg class="doodle doodle--13" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-zigzag"></use><use class="frame frame-2" href="#d-zigzag"></use><use class="frame frame-3" href="#d-zigzag"></use></svg>
-  <svg class="doodle doodle--14 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-arrow"></use><use class="frame frame-2" href="#d-arrow"></use><use class="frame frame-3" href="#d-arrow"></use></svg>
-  <svg class="doodle doodle--15" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-loops"></use><use class="frame frame-2" href="#d-loops"></use><use class="frame frame-3" href="#d-loops"></use></svg>
-  <svg class="doodle doodle--16" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-tangle"></use><use class="frame frame-2" href="#d-tangle"></use><use class="frame frame-3" href="#d-tangle"></use></svg>
-  <svg class="doodle doodle--17 doodle--under" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-loops"></use><use class="frame frame-2" href="#d-loops"></use><use class="frame frame-3" href="#d-loops"></use></svg>
-  <svg class="doodle doodle--18" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-ring"></use><use class="frame frame-2" href="#d-ring"></use><use class="frame frame-3" href="#d-ring"></use></svg>
-  <svg class="doodle doodle--19 doodle--lit doodle--under" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-blob"></use><use class="frame frame-2" href="#d-blob"></use><use class="frame frame-3" href="#d-blob"></use></svg>
-  <svg class="doodle doodle--20" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-loops"></use><use class="frame frame-2" href="#d-loops"></use><use class="frame frame-3" href="#d-loops"></use></svg>
-  <svg class="doodle doodle--21 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-ring"></use><use class="frame frame-2" href="#d-ring"></use><use class="frame frame-3" href="#d-ring"></use></svg>
-  <svg class="doodle doodle--22 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-tangle"></use><use class="frame frame-2" href="#d-tangle"></use><use class="frame frame-3" href="#d-tangle"></use></svg>
-  <svg class="doodle doodle--23 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-zigzag"></use><use class="frame frame-2" href="#d-zigzag"></use><use class="frame frame-3" href="#d-zigzag"></use></svg>
-  <svg class="doodle doodle--24 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-coil"></use><use class="frame frame-2" href="#d-coil"></use><use class="frame frame-3" href="#d-coil"></use></svg>
-  <svg class="doodle doodle--25 doodle--under" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-tangle"></use><use class="frame frame-2" href="#d-tangle"></use><use class="frame frame-3" href="#d-tangle"></use></svg>
-  <svg class="doodle doodle--26" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-blob"></use><use class="frame frame-2" href="#d-blob"></use><use class="frame frame-3" href="#d-blob"></use></svg>
-  <svg class="doodle doodle--27" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-loops"></use><use class="frame frame-2" href="#d-loops"></use><use class="frame frame-3" href="#d-loops"></use></svg>
-  <svg class="doodle doodle--28 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-ring"></use><use class="frame frame-2" href="#d-ring"></use><use class="frame frame-3" href="#d-ring"></use></svg>
-  <svg class="doodle doodle--29 doodle--under" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-tangle"></use><use class="frame frame-2" href="#d-tangle"></use><use class="frame frame-3" href="#d-tangle"></use></svg>
-  <svg class="doodle doodle--30 doodle--lit doodle--under" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-wave"></use><use class="frame frame-2" href="#d-wave"></use><use class="frame frame-3" href="#d-wave"></use></svg>
-  <svg class="doodle doodle--31 doodle--under" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-arrow"></use><use class="frame frame-2" href="#d-arrow"></use><use class="frame frame-3" href="#d-arrow"></use></svg>
-  <svg class="doodle doodle--32 doodle--under" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-blob"></use><use class="frame frame-2" href="#d-blob"></use><use class="frame frame-3" href="#d-blob"></use></svg>
-  <svg class="doodle doodle--33 doodle--under" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-star"></use><use class="frame frame-2" href="#d-star"></use><use class="frame frame-3" href="#d-star"></use></svg>
-  <svg class="doodle doodle--34 doodle--lit doodle--under" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-coil"></use><use class="frame frame-2" href="#d-coil"></use><use class="frame frame-3" href="#d-coil"></use></svg>
-</div>
+<div class="sheet">
+<div class="border" aria-hidden="true"></div>
 
 <!-- ═══ NAV ═══ Add a section: add a link here, give the <section> a matching id. -->
 <nav class="nav">
   <div class="wrap">
-    <a href="#top" class="nav-sig">SX</a>
+    <a href="#top" class="nav-sig">S. Xiao</a>
     <div class="nav-links">
       <a href="#experience" class="nav-link">Experience</a>
       <a href="#projects"   class="nav-link">Projects</a>
@@ -261,70 +122,87 @@
       <a href="#photos"     class="nav-link">Photos</a>
       <a href="#contact"    class="nav-link">Connect</a>
     </div>
-
-    <!-- Icons only: they sit beside a row of word links, and labelling them
-         too would just repeat what the icon already says at twice the width.
-         Each carries an aria-label, so the accessible name is not lost. -->
+    <!-- On a phone these three move into the hero instead. -->
     <div class="nav-contact">
-      <a class="nav-icon" href="mailto:skyler.xiao@mail.mcgill.ca" aria-label="Email Skyler">
-        <svg class="icon"><use href="#i-mail"></use></svg></a>
-      <a class="nav-icon" href="https://github.com/skiller99668" target="_blank" rel="noopener" aria-label="GitHub">
-        <svg class="icon icon--solid"><use href="#i-github"></use></svg></a>
-      <a class="nav-icon" href="https://www.linkedin.com/in/skyler-xiao-434a28331" target="_blank" rel="noopener" aria-label="LinkedIn">
-        <svg class="icon icon--solid"><use href="#i-linkedin"></use></svg></a>
+      <a class="nav-icon" href="mailto:skyler.xiao@mail.mcgill.ca" aria-label="Email Skyler"><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg></a>
+      <a class="nav-icon" href="https://github.com/skiller99668" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icon icon--solid" aria-hidden="true"><use href="#i-github"></use></svg></a>
+      <a class="nav-icon" href="https://www.linkedin.com/in/skyler-xiao-434a28331" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon icon--solid" aria-hidden="true"><use href="#i-linkedin"></use></svg></a>
     </div>
   </div>
 </nav>
+
+<!-- ═══ DOODLES ═══
+     Each .scatter holds one section's doodles, placed by hand and meant to look
+     it: --x --y where, --s size in px, --r how crooked, --o how faint. Phones
+     hide these and use the .dd--phone ones, which sit in the gaps instead.
+     The full set is in components.html. -->
 
 <main id="top">
 
   <!-- ═══ HERO — this is also the about section ═══ -->
   <header class="hero">
+    <div class="scatter" aria-hidden="true">
+      <div class="dd" data-doodle="cube" style="--x:77%; --y:74px; --s:196px; --r:9deg"></div>
+      <div class="dd" data-doodle="spring" style="--x:61%; --y:70px; --s:128px; --r:-31deg; --o:0.5"></div>
+      <div class="dd" data-doodle="spiral" style="--x:-150px; --y:60%; --s:206px; --r:0deg; --o:0.45"></div>
+      <div class="dd" data-doodle="sine" style="--x:43%; --y:calc(100% - 124px); --s:238px; --r:-7deg; --o:0.55"></div>
+    </div>
     <div class="wrap">
-      <!-- The margin set needs margins to live in, so most of it goes at
-           1240px. These are the hero's own, spread around its empty
-           edges — the top-right corner, the right-hand space beside the
-           thesis, the bottom-right, and the left gutter — and the top-right
-           one stays at every width, so there is still a mark on a phone. -->
-      <div class="doodles doodles--hero" aria-hidden="true">
-        <svg class="doodle doodle--h1 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-coil"></use><use class="frame frame-2" href="#d-coil"></use><use class="frame frame-3" href="#d-coil"></use></svg>
-        <svg class="doodle doodle--h2" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-star"></use><use class="frame frame-2" href="#d-star"></use><use class="frame frame-3" href="#d-star"></use></svg>
-        <svg class="doodle doodle--h4 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-blob"></use><use class="frame frame-2" href="#d-blob"></use><use class="frame frame-3" href="#d-blob"></use></svg>
-        <svg class="doodle doodle--h3 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-loops"></use><use class="frame frame-2" href="#d-loops"></use><use class="frame frame-3" href="#d-loops"></use></svg>
-      </div>
-
-      <p class="hero-eyebrow">Electrical Engineering ·
-        <a href="https://coursecatalogue.mcgill.ca/archive/2025-2026/en/undergraduate/engineering/programs/electrical-computer-engineering/electrical-engineering-beng/"
-           target="_blank" rel="noopener"
-           data-preview="img/mcgill.jpg"><span class="mark">McGill University</span></a></p>
-      <h1>Skyler Xiao</h1>
-      <p class="hero-thesis">
-        I build things that sit between <span class="mark">software and hardware</span> — web apps,
-        firmware, and small tools that make tedious work disappear.
-      </p>
-
-      <div class="hero-bio">
-        <p>I'm a second-year Electrical Engineering student who spends most of his time somewhere between a breadboard and a text editor.</p>
-        <p>I like problems where the answer has to actually work — where a thing either lights up or it doesn't. Most of what I build starts as a small annoyance I wanted to remove.</p>
-        <p>Off the clock I play varsity badminton, solve cubes faster than is strictly reasonable, and take a camera most places I go.</p>
+      <div class="cols">
+        <div>
+          <div class="name">
+            <span class="guide guide--cap" aria-hidden="true"></span>
+            <span class="guide guide--base" aria-hidden="true"></span>
+            <h1>Skyler Xiao</h1>
+            <div class="name-dim lettered" aria-hidden="true"><span></span></div>
+            <p class="name-note lettered">
+              <svg viewBox="0 0 44 40" aria-hidden="true"><path class="f" d="M44 2C22 2 14 14 9 30"/><path class="a" d="M6 38L6.6 28.5L11 30Z"/></svg>
+              Electrical Engineering, <a href="https://coursecatalogue.mcgill.ca/archive/2025-2026/en/undergraduate/engineering/programs/electrical-computer-engineering/electrical-engineering-beng/" target="_blank" rel="noopener" data-preview="img/mcgill.jpg">McGill University</a></p>
+          </div>
+          <p class="thesis">I build things that sit between software and hardware — web apps, firmware, and small tools that make tedious work disappear.</p>
+          <div class="hero-links lettered">
+            <a href="mailto:skyler.xiao@mail.mcgill.ca"><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>Email</a>
+            <a href="https://github.com/skiller99668" target="_blank" rel="noopener"><svg class="icon icon--solid" aria-hidden="true"><use href="#i-github"></use></svg>GitHub</a>
+            <a href="https://www.linkedin.com/in/skyler-xiao-434a28331" target="_blank" rel="noopener"><svg class="icon icon--solid" aria-hidden="true"><use href="#i-linkedin"></use></svg>LinkedIn</a>
+          </div>
+          <div class="notes">
+            <h2 class="lettered">General notes</h2>
+            <ol>
+              <li>I'm a second-year Electrical Engineering student who spends most of his time somewhere between a breadboard and a text editor.</li>
+              <li>I like problems where the answer has to actually work — where a thing either lights up or it doesn't. Most of what I build starts as a small annoyance I wanted to remove.</li>
+              <li>Off the clock I play varsity badminton, solve cubes faster than is strictly reasonable, and take a camera most places I go.</li>
+            </ol>
+          </div>
+          <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="cube" style="--x:57%; --s:142px; --r:9deg"></div>
+        </div>
+        <figure class="ga">
+          <div data-view="alarm-clock" role="img" aria-label="Annotated drawing of an alarm clock: LED sunrise, snooze button, LCD, keypad, and an ESP-32 and RTC hidden behind the panel"></div>
+          <figcaption><a href="#project-alarm-clock">Alarm clock, from scratch</a></figcaption>
+        </figure>
       </div>
     </div>
   </header>
 
   <!-- ═══ EXPERIENCE ═══ -->
-  <section class="section fade-in" id="experience">
+  <section class="section" id="experience">
+    <div class="scatter" aria-hidden="true">
+      <div class="dd" data-doodle="dumbbell" style="--x:calc(100% - 338px); --y:4px; --s:276px; --r:-13deg"></div>
+      <div class="dd" data-doodle="shuttle" style="--x:calc(100% - 218px); --y:52%; --s:224px; --r:31deg"></div>
+      <div class="dd dd--wide" data-doodle="racket" style="--x:calc(100% - 468px); --y:58%; --s:214px; --r:17deg; --o:0.5"></div>
+      <div class="dd" data-doodle="paper-plane" style="--x:35%; --y:calc(100% - 94px); --s:252px; --r:8deg"></div>
+    </div>
     <div class="wrap">
-      <span class="node" aria-hidden="true"></span>
-      <h2>Experience <span class="aside">— tap an entry for detail</span></h2>
+      <div class="head-row">
+        <h2 class="head">Experience</h2><span class="aside lettered">Tap an entry for detail</span>
+        <div class="dd dd--phone" aria-hidden="true" data-doodle="dumbbell" style="--x:-6px; --y:-30px; --s:134px; --r:-13deg"></div>
+      </div>
 
       <div class="timeline">
-        <!-- ── TIMELINE ENTRY ──────────────────────────────────
-             <details>, so open/close works with no JavaScript and
-             is keyboard-operable for free. Swap the logo file in
-             img/logos/ and keep the filename.                    -->
+        <!-- ── TIMELINE ENTRY ── logo is square, 240×240, in img/logos.
+             Add `open` to <details> to have one expanded on load. -->
         <details class="tl">
           <summary class="tl-head">
-            <img class="tl-logo" src="img/logos/flyrankai.jpg" alt="" width="240" height="240" loading="lazy">
+            <span class="tl-logo"><img src="img/logos/flyrankai.jpg" alt="" width="240" height="240" loading="lazy"></span>
             <span class="tl-role">Backend AI Engineering Intern</span>
             <span class="tl-org">FlyRankAI</span>
             <span class="tl-when">July — August 2026</span>
@@ -339,7 +217,7 @@
 
         <details class="tl">
           <summary class="tl-head">
-            <img class="tl-logo" src="img/logos/cyberwolfe.jpg" alt="" width="240" height="240" loading="lazy">
+            <span class="tl-logo"><img src="img/logos/cyberwolfe.jpg" alt="" width="240" height="240" loading="lazy"></span>
             <span class="tl-role">Cybersecurity Intern</span>
             <span class="tl-org">CyberWolfe</span>
             <span class="tl-when">May — August 2026</span>
@@ -354,7 +232,7 @@
 
         <details class="tl">
           <summary class="tl-head">
-            <img class="tl-logo" src="img/logos/lions-badminton.jpg" alt="" width="240" height="240" loading="lazy">
+            <span class="tl-logo"><img src="img/logos/lions-badminton.jpg" alt="" width="240" height="240" loading="lazy"></span>
             <span class="tl-role">Coach</span>
             <span class="tl-org">Lions Badminton</span>
             <span class="tl-when">May — June 2026</span>
@@ -369,7 +247,7 @@
 
         <details class="tl">
           <summary class="tl-head">
-            <img class="tl-logo" src="img/logos/glen-abbey.jpg" alt="" width="240" height="240" loading="lazy">
+            <span class="tl-logo"><img src="img/logos/glen-abbey.jpg" alt="" width="240" height="240" loading="lazy"></span>
             <span class="tl-role">Specialised Sports Instructor</span>
             <span class="tl-org">Glen Abbey Community Centre</span>
             <span class="tl-when">March 2023 — June 2025</span>
@@ -384,371 +262,392 @@
           </div>
         </details>
       </div>
+      <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="shuttle" style="--x:50%; --s:156px; --r:24deg"></div>
     </div>
   </section>
 
   <!-- ═══ PROJECTS ═══ -->
-  <section class="section fade-in" id="projects">
+  <section class="section" id="projects">
+    <div class="scatter" aria-hidden="true">
+      <div class="dd" data-doodle="circuit" style="--x:calc(100% - 314px); --y:2.5%; --s:236px; --r:-8deg"></div>
+      <div class="dd" data-doodle="gear" style="--x:calc(100% - 128px); --y:9%; --s:214px; --r:0deg; --o:0.5"></div>
+      <div class="dd dd--wide" data-doodle="cloud" style="--x:calc(100% - 336px); --y:14.5%; --s:186px; --r:7deg"></div>
+      <div class="dd" data-doodle="plate" style="--x:calc(100% - 300px); --y:21%; --s:262px; --r:12deg"></div>
+      <div class="dd" data-doodle="gear" style="--x:-136px; --y:25%; --s:192px; --r:8deg; --o:0.45"></div>
+      <div class="dd" data-doodle="cycloid" style="--x:calc(100% - 424px); --y:30%; --s:266px; --r:-17deg"></div>
+      <div class="dd" data-doodle="tornado" style="--x:calc(100% - 372px); --y:36.5%; --s:338px; --r:6deg"></div>
+      <div class="dd" data-doodle="spring" style="--x:calc(100% - 262px); --y:47%; --s:196px; --r:39deg"></div>
+      <div class="dd" data-doodle="spiral" style="--x:calc(100% - 146px); --y:52.5%; --s:252px; --r:0deg; --o:0.5"></div>
+      <div class="dd" data-doodle="cloud" style="--x:-118px; --y:57%; --s:172px; --r:-9deg; --o:0.45"></div>
+      <div class="dd" data-doodle="paper-plane" style="--x:calc(100% - 430px); --y:59%; --s:320px; --r:-13deg"></div>
+      <div class="dd" data-doodle="sine" style="--x:calc(100% - 300px); --y:67.5%; --s:244px; --r:14deg"></div>
+      <div class="dd" data-doodle="shuttle" style="--x:calc(100% - 408px); --y:74%; --s:172px; --r:-42deg"></div>
+      <div class="dd" data-doodle="cube" style="--x:calc(100% - 238px); --y:80%; --s:226px; --r:-14deg"></div>
+      <div class="dd" data-doodle="circuit" style="--x:calc(100% - 432px); --y:88%; --s:210px; --r:11deg; --o:0.5"></div>
+      <div class="dd" data-doodle="spring" style="--x:-104px; --y:85%; --s:160px; --r:-52deg; --o:0.45"></div>
+    </div>
     <div class="wrap">
-      <span class="node" aria-hidden="true"></span>
-      <div class="doodles doodles--in" aria-hidden="true">
-        <svg class="doodle doodle--p1 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-zigzag"></use><use class="frame frame-2" href="#d-zigzag"></use><use class="frame frame-3" href="#d-zigzag"></use></svg>
-        <svg class="doodle doodle--p2 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-ring"></use><use class="frame frame-2" href="#d-ring"></use><use class="frame frame-3" href="#d-ring"></use></svg>
-        <svg class="doodle doodle--p3" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-tangle"></use><use class="frame frame-2" href="#d-tangle"></use><use class="frame frame-3" href="#d-tangle"></use></svg>
+      <div class="head-row">
+        <h2 class="head">Projects</h2>
+        <div class="dd dd--phone" aria-hidden="true" data-doodle="paper-plane" style="--x:-10px; --y:-46px; --s:150px; --r:5deg"></div>
       </div>
-      <h2>Projects</h2>
 
       <!-- ── PROJECTS ─────────────────────────────────────────
-           One project is open at a time. The tabs hang off the
-           section trace on the left; scrolling moves the focus
-           down them, and clicking one jumps the page to its slot
-           so the scroll position and the open panel never
-           disagree.
+           Scrolling opens these one after another (script.js, Projects).
+           To add one, copy an <article> and use a new slug in all five
+           places: the article id, both tab ids and both panel ids.
 
-           .projects-scroll is a fixed block of scroll room and
-           .projects-stage sticks inside it. That separation is
-           load-bearing: if the list scrolled normally, opening a
-           panel would change the document height, which changes
-           which project sits at the focus line, which opens a
-           different panel — a loop. Here the scroll room does not
-           depend on which panel is open.
-
-           To add one: copy an <article>, give it a unique id on
-           the tab/panel pair, and a shot.                     -->
+           The drawing is data-view, from drawings.js. Got a screenshot
+           instead? Swap that <div> for
+             <div class="view"><img src="…" alt="…"></div>          -->
       <div class="projects-scroll">
         <div class="projects-stage">
-        <p class="projects-count" aria-hidden="true">1 / 9</p>
-        <article class="project is-open">
+        <article class="project" id="project-waive">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-waive"
-                aria-expanded="true" aria-controls="panel-waive">
-                <span class="mark">Waive</span>
-              </button>
+                aria-expanded="true" aria-controls="panel-waive">Waive</button>
             </h3>
-            <div class="project-links">
-              <a class="project-case" href="projects/waive/">Case study<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-              <a class="project-icon" href="https://waivelegal.vercel.app" target="_blank" rel="noopener" aria-label="Waive live site"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-              <a class="project-icon" href="https://github.com/skiller99668/Waive" target="_blank" rel="noopener" aria-label="Waive repository on GitHub"><svg class="icon icon--solid" aria-hidden="true"><use href="#i-github"></use></svg></a>
+            <div class="project-links lettered">
+              <a href="projects/waive/">Case study<span class="sr-only">, Waive</span></a>
+              <a href="https://waivelegal.vercel.app" target="_blank" rel="noopener">Live site<span class="sr-only">, Waive</span></a>
+              <a href="https://github.com/skiller99668/Waive" target="_blank" rel="noopener">GitHub<span class="sr-only">, Waive</span></a>
             </div>
           </div>
           <div class="project-panel" id="panel-waive" role="region" aria-labelledby="tab-waive">
             <div class="project-panel-in">
-              <img class="project-shot" src="img/previews/waive.jpg" alt="" width="1200" height="750" loading="lazy">
-              <p>One domain-blind engine computes filing deadlines and routes remedies across three jurisdictions. A local Ollama model reads the notice; every deadline and citation runs through tested TypeScript.</p>
-              <div class="tags">
-                <span class="tag tag--win">2nd place</span>
-                <span class="tag">Next.js</span>
-                <span class="tag">TypeScript</span>
-                <span class="tag">Ollama</span>
-                <span class="tag">105 tests</span>
+              <div class="view" data-view="waive" data-detail aria-hidden="true"></div>
+              <div>
+                <p>One domain-blind engine computes filing deadlines and routes remedies across three jurisdictions. A local Ollama model reads the notice; every deadline and citation runs through tested TypeScript.</p>
+                <div class="tags">
+                  <span class="tag">2nd place</span>
+                  <span class="tag">Next.js</span>
+                  <span class="tag">TypeScript</span>
+                  <span class="tag">Ollama</span>
+                  <span class="tag">105 tests</span>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="project">
+        <article class="project" id="project-alarm-clock">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-alarm-clock"
-                aria-expanded="false" aria-controls="panel-alarm-clock">
-                <span class="mark">Alarm clock, from scratch</span>
-              </button>
+                aria-expanded="true" aria-controls="panel-alarm-clock">Alarm clock, from scratch</button>
             </h3>
-            <div class="project-links">
-              <a class="project-case" href="projects/alarm-clock/">Case study<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-              <a class="project-icon" href="https://github.com/skiller99668/AlarmClock" target="_blank" rel="noopener" aria-label="Alarm clock, from scratch repository on GitHub"><svg class="icon icon--solid" aria-hidden="true"><use href="#i-github"></use></svg></a>
+            <div class="project-links lettered">
+              <a href="projects/alarm-clock/">Case study<span class="sr-only">, Alarm clock, from scratch</span></a>
+              <a href="https://github.com/skiller99668/AlarmClock" target="_blank" rel="noopener">GitHub<span class="sr-only">, Alarm clock, from scratch</span></a>
             </div>
           </div>
           <div class="project-panel" id="panel-alarm-clock" role="region" aria-labelledby="tab-alarm-clock">
             <div class="project-panel-in">
-              <img class="project-shot" src="img/previews/alarm-clock.jpg" alt="" width="1200" height="750" loading="lazy">
-              <p>An ESP-32 clock — RTC, LCD, keypad and an LED sunrise on one I2C bus. Dismissing it means solving a maths problem that scales to how fast you answered last time.</p>
-              <div class="tags">
-                <span class="tag">C++</span>
-                <span class="tag">ESP-32</span>
-                <span class="tag">I2C</span>
-                <span class="tag">PlatformIO</span>
+              <div class="view" data-view="alarm-clock" data-detail aria-hidden="true"></div>
+              <div>
+                <p>An ESP-32 clock — RTC, LCD, keypad and an LED sunrise on one I2C bus. Dismissing it means solving a maths problem that scales to how fast you answered last time.</p>
+                <div class="tags">
+                  <span class="tag">C++</span>
+                  <span class="tag">ESP-32</span>
+                  <span class="tag">I2C</span>
+                  <span class="tag">PlatformIO</span>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="project">
+        <article class="project" id="project-subly">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-subly"
-                aria-expanded="false" aria-controls="panel-subly">
-                <span class="mark">Subly</span>
-              </button>
+                aria-expanded="true" aria-controls="panel-subly">Subly</button>
             </h3>
-            <div class="project-links">
-              <a class="project-case" href="projects/subly/">Case study<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-              <a class="project-icon" href="https://sublyrealtor.vercel.app" target="_blank" rel="noopener" aria-label="Subly live site"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-              <a class="project-icon" href="https://github.com/skiller99668/Subly" target="_blank" rel="noopener" aria-label="Subly repository on GitHub"><svg class="icon icon--solid" aria-hidden="true"><use href="#i-github"></use></svg></a>
+            <div class="project-links lettered">
+              <a href="projects/subly/">Case study<span class="sr-only">, Subly</span></a>
+              <a href="https://sublyrealtor.vercel.app" target="_blank" rel="noopener">Live site<span class="sr-only">, Subly</span></a>
+              <a href="https://github.com/skiller99668/Subly" target="_blank" rel="noopener">GitHub<span class="sr-only">, Subly</span></a>
             </div>
           </div>
           <div class="project-panel" id="panel-subly" role="region" aria-labelledby="tab-subly">
             <div class="project-panel-in">
-              <img class="project-shot" src="img/previews/subly.jpg" alt="" width="1200" height="750" loading="lazy">
-              <p>A sublease marketplace with a clustered Mapbox map, messaging and two-way reviews. Postgres and row-level security in Supabase, with notifications fired from database triggers.</p>
-              <div class="tags">
-                <span class="tag">Next.js</span>
-                <span class="tag">Supabase</span>
-                <span class="tag">Mapbox</span>
-                <span class="tag">PostgreSQL</span>
+              <div class="view" data-view="subly" data-detail aria-hidden="true"></div>
+              <div>
+                <p>A sublease marketplace with a clustered Mapbox map, messaging and two-way reviews. Postgres and row-level security in Supabase, with notifications fired from database triggers.</p>
+                <div class="tags">
+                  <span class="tag">Next.js</span>
+                  <span class="tag">Supabase</span>
+                  <span class="tag">Mapbox</span>
+                  <span class="tag">PostgreSQL</span>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="project">
+        <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="plate" style="--x:56%; --s:138px; --r:-10deg"></div>
+
+        <article class="project" id="project-courtiq">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-courtiq"
-                aria-expanded="false" aria-controls="panel-courtiq">
-                <span class="mark">CourtIQ</span>
-              </button>
+                aria-expanded="true" aria-controls="panel-courtiq">CourtIQ</button>
             </h3>
           </div>
           <div class="project-panel" id="panel-courtiq" role="region" aria-labelledby="tab-courtiq">
             <div class="project-panel-in">
-              <img class="project-shot" src="img/previews/courtiq.jpg" alt="" width="1200" height="750" loading="lazy">
-              <p>Imports a Sleeper NBA league, infers whether it scores by points or categories, and ranks players on a nine-category z-score model. AI narration explains, never decides.</p>
-              <div class="tags">
-                <span class="tag">TypeScript</span>
-                <span class="tag">Sleeper API</span>
-                <span class="tag">Analytics</span>
-                <span class="tag">23+ checks</span>
+              <div class="view" data-view="courtiq" data-detail aria-hidden="true"></div>
+              <div>
+                <p>Imports a Sleeper NBA league, infers whether it scores by points or categories, and ranks players on a nine-category z-score model. AI narration explains, never decides.</p>
+                <div class="tags">
+                  <span class="tag">TypeScript</span>
+                  <span class="tag">Sleeper API</span>
+                  <span class="tag">Analytics</span>
+                  <span class="tag">23+ checks</span>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="project">
+        <article class="project" id="project-snaptex">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-snaptex"
-                aria-expanded="false" aria-controls="panel-snaptex">
-                <span class="mark">SnapTeX</span>
-              </button>
+                aria-expanded="true" aria-controls="panel-snaptex">SnapTeX</button>
             </h3>
-            <div class="project-links">
-              <a class="project-case" href="projects/snaptex/">Case study<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-              <a class="project-icon" href="https://github.com/skiller99668/SnapTeX" target="_blank" rel="noopener" aria-label="SnapTeX repository on GitHub"><svg class="icon icon--solid" aria-hidden="true"><use href="#i-github"></use></svg></a>
+            <div class="project-links lettered">
+              <a href="projects/snaptex/">Case study<span class="sr-only">, SnapTeX</span></a>
+              <a href="https://github.com/skiller99668/SnapTeX" target="_blank" rel="noopener">GitHub<span class="sr-only">, SnapTeX</span></a>
             </div>
           </div>
           <div class="project-panel" id="panel-snaptex" role="region" aria-labelledby="tab-snaptex">
             <div class="project-panel-in">
-              <img class="project-shot" src="img/previews/snaptex.jpg" alt="" width="1200" height="750" loading="lazy">
-              <p>A Chrome extension that turns LaTeX into paste-ready Unicode, plus scrolling screenshots and a bag to collect them in.</p>
-              <div class="tags">
-                <span class="tag">JavaScript</span>
-                <span class="tag">Chrome Extensions API</span>
-                <span class="tag">RegEx</span>
+              <div class="view" data-view="snaptex" data-detail aria-hidden="true"></div>
+              <div>
+                <p>A Chrome extension that turns LaTeX into paste-ready Unicode, plus scrolling screenshots and a bag to collect them in.</p>
+                <div class="tags">
+                  <span class="tag">JavaScript</span>
+                  <span class="tag">Chrome Extensions API</span>
+                  <span class="tag">RegEx</span>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="project">
+        <article class="project" id="project-tail">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-tail"
-                aria-expanded="false" aria-controls="panel-tail">
-                <span class="mark">Custom tail, in C</span>
-              </button>
+                aria-expanded="true" aria-controls="panel-tail">Custom tail, in C</button>
             </h3>
           </div>
           <div class="project-panel" id="panel-tail" role="region" aria-labelledby="tab-tail">
             <div class="project-panel-in">
-              <img class="project-shot" src="img/previews/tail.jpg" alt="" width="1200" height="750" loading="lazy">
-              <p>The Unix tail rebuilt in C around a ring buffer for O(1) retrieval, with manual heap management and a Makefile build. No leaks.</p>
-              <div class="tags">
-                <span class="tag">C</span>
-                <span class="tag">Makefiles</span>
-                <span class="tag">Memory management</span>
-                <span class="tag">File I/O</span>
+              <div class="view" data-view="tail" data-detail aria-hidden="true"></div>
+              <div>
+                <p>The Unix tail rebuilt in C around a ring buffer for O(1) retrieval, with manual heap management and a Makefile build. No leaks.</p>
+                <div class="tags">
+                  <span class="tag">C</span>
+                  <span class="tag">Makefiles</span>
+                  <span class="tag">Memory management</span>
+                  <span class="tag">File I/O</span>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="project">
+        <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="gear" style="--x:4%; --s:126px; --r:0deg"></div>
+
+        <article class="project" id="project-portfolio">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-portfolio"
-                aria-expanded="false" aria-controls="panel-portfolio">
-                <span class="mark">This site</span>
-              </button>
+                aria-expanded="true" aria-controls="panel-portfolio">This site</button>
             </h3>
-            <div class="project-links">
-              <a class="project-icon" href="https://github.com/skiller99668/skylerxiao.ca" target="_blank" rel="noopener" aria-label="This site repository on GitHub"><svg class="icon icon--solid" aria-hidden="true"><use href="#i-github"></use></svg></a>
+            <div class="project-links lettered">
+              <a href="https://github.com/skiller99668/skylerxiao.ca" target="_blank" rel="noopener">GitHub<span class="sr-only">, This site</span></a>
             </div>
           </div>
           <div class="project-panel" id="panel-portfolio" role="region" aria-labelledby="tab-portfolio">
             <div class="project-panel-in">
-              <img class="project-shot" src="img/previews/portfolio.jpg" alt="" width="1200" height="750" loading="lazy">
-              <p>Built from scratch as a job-hunting tool and a front-end exercise — its type, palette and the marker you are looking at. On GitHub Pages behind a custom domain.</p>
-              <div class="tags">
-                <span class="tag">HTML</span>
-                <span class="tag">CSS</span>
-                <span class="tag">JavaScript</span>
-                <span class="tag">GitHub Pages</span>
+              <div class="view" data-view="portfolio" data-detail aria-hidden="true"></div>
+              <div>
+                <p>Built from scratch as a job-hunting tool and a front-end exercise — its type, palette and the drawings you are looking at. On GitHub Pages behind a custom domain.</p>
+                <div class="tags">
+                  <span class="tag">HTML</span>
+                  <span class="tag">CSS</span>
+                  <span class="tag">JavaScript</span>
+                  <span class="tag">GitHub Pages</span>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="project">
+        <article class="project" id="project-hiring">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-hiring"
-                aria-expanded="false" aria-controls="panel-hiring">
-                <span class="mark">Company hiring system</span>
-              </button>
+                aria-expanded="true" aria-controls="panel-hiring">Company hiring system</button>
             </h3>
           </div>
           <div class="project-panel" id="panel-hiring" role="region" aria-labelledby="tab-hiring">
             <div class="project-panel-in">
-              <img class="project-shot" src="img/previews/hiring.jpg" alt="" width="1200" height="750" loading="lazy">
-              <p>Object-oriented models for employees, jobs and companies, with a CSV engine that validates as it reads and grades candidates against each other.</p>
-              <div class="tags">
-                <span class="tag">Python</span>
-                <span class="tag">OOP</span>
-                <span class="tag">CSV parsing</span>
+              <div class="view" data-view="hiring" data-detail aria-hidden="true"></div>
+              <div>
+                <p>Object-oriented models for employees, jobs and companies, with a CSV engine that validates as it reads and grades candidates against each other.</p>
+                <div class="tags">
+                  <span class="tag">Python</span>
+                  <span class="tag">OOP</span>
+                  <span class="tag">CSV parsing</span>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
-        <article class="project">
+        <article class="project" id="project-citydata">
           <div class="project-head">
             <h3 class="project-tab-h">
               <button class="project-tab" type="button" id="tab-citydata"
-                aria-expanded="false" aria-controls="panel-citydata">
-                <span class="mark">World city data tool</span>
-              </button>
+                aria-expanded="true" aria-controls="panel-citydata">World city data tool</button>
             </h3>
           </div>
           <div class="project-panel" id="panel-citydata" role="region" aria-labelledby="tab-citydata">
             <div class="project-panel-in">
-              <img class="project-shot" src="img/previews/citydata.jpg" alt="" width="1200" height="750" loading="lazy">
-              <p>40,000+ city records cleaned, filtered and aggregated in Bash — population statistics and cross-country comparisons, with checks for malformed rows.</p>
-              <div class="tags">
-                <span class="tag">Bash</span>
-                <span class="tag">grep</span>
-                <span class="tag">Pipelines</span>
+              <div class="view" data-view="citydata" data-detail aria-hidden="true"></div>
+              <div>
+                <p>40,000+ city records cleaned, filtered and aggregated in Bash — population statistics and cross-country comparisons, with checks for malformed rows.</p>
+                <div class="tags">
+                  <span class="tag">Bash</span>
+                  <span class="tag">grep</span>
+                  <span class="tag">Pipelines</span>
+                </div>
               </div>
             </div>
           </div>
         </article>
+
         </div>
       </div>
     </div>
   </section>
 
-
   <!-- ═══ AWARDS ═══ -->
-  <section class="section fade-in" id="awards">
+  <section class="section" id="awards">
+    <div class="scatter" aria-hidden="true">
+      <div class="dd" data-doodle="plane" style="--x:calc(100% - 470px); --y:-30px; --s:392px; --r:-24deg"></div>
+      <div class="dd dd--wide" data-doodle="cycloid" style="--x:54%; --y:66%; --s:208px; --r:9deg; --o:0.5"></div>
+      <div class="dd" data-doodle="spiral" style="--x:calc(100% - 158px); --y:66%; --s:230px; --r:0deg; --o:0.45"></div>
+    </div>
     <div class="wrap">
-      <span class="node" aria-hidden="true"></span>
-      <div class="doodles doodles--in" aria-hidden="true">
-        <svg class="doodle doodle--a1" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-coil"></use><use class="frame frame-2" href="#d-coil"></use><use class="frame frame-3" href="#d-coil"></use></svg>
-        <svg class="doodle doodle--a2 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-burst"></use><use class="frame frame-2" href="#d-burst"></use><use class="frame frame-3" href="#d-burst"></use></svg>
+      <div class="head-row">
+        <h2 class="head">Awards</h2>
+        <div class="dd dd--phone" aria-hidden="true" data-doodle="tornado" style="--x:8px; --y:-58px; --s:124px; --r:6deg"></div>
       </div>
-      <h2>Awards</h2>
-
-      <div class="row">
-        <div class="row-when">2026</div>
-        <div class="row-what">
-          <h3>Esterline CMC Scholarship <span class="org">· $4,000</span></h3>
+      <div class="plates">
+        <!-- ── PLATE ── big line, then a <span> per line under it -->
+        <div class="plate-item">
+          <div class="plate lettered">
+            <svg aria-hidden="true"><use href="#plate-ring"></use></svg>
+            <h3><b>$4,000</b> <span>Esterline CMC</span> <span>Scholarship</span> <span>2026</span></h3>
+          </div>
+        </div>
+        <div class="plate-item">
+          <div class="plate lettered">
+            <svg aria-hidden="true"><use href="#plate-ring"></use></svg>
+            <h3><b>2nd place</b> <span>STEMINATE Hacks</span> <span>250+ participants</span> <span>2026</span></h3>
+          </div>
+          <p class="plate-note">Built Waive, a privacy-first legal document intelligence engine that uses local AI to transform complex legal notices into actionable, ready-to-file responses in under 60 seconds.</p>
         </div>
       </div>
-
-      <div class="row">
-        <div class="row-when">2026</div>
-        <div class="row-what">
-          <h3>2nd place <span class="org">· STEMINATE Hacks (250+ Participants)</span></h3>
-          <p>Built Waive, a privacy-first legal document intelligence engine that uses local AI to transform complex legal notices into actionable, ready-to-file responses in under 60 seconds.</p>
-        </div>
-      </div>
-
-      
+      <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="circuit" style="--x:14%; --s:164px; --r:-6deg"></div>
     </div>
   </section>
 
   <!-- ═══ PHOTOS ═══ -->
-  <section class="section fade-in" id="photos">
+  <section class="section" id="photos">
+    <div class="scatter" aria-hidden="true">
+      <div class="dd" data-doodle="camera" style="--x:66%; --y:-58px; --s:258px; --r:-9deg"></div>
+      <div class="dd" data-doodle="gear" style="--x:-122px; --y:44%; --s:180px; --r:0deg; --o:0.45"></div>
+      <div class="dd" data-doodle="cloud" style="--x:calc(100% - 92px); --y:71%; --s:190px; --r:8deg; --o:0.45"></div>
+      <div class="dd" data-doodle="spring" style="--x:27%; --y:calc(100% - 92px); --s:206px; --r:6deg; --o:0.55"></div>
+    </div>
     <div class="wrap">
-      <span class="node" aria-hidden="true"></span>
-      <div class="doodles doodles--in" aria-hidden="true">
-        <svg class="doodle doodle--g1 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-loops"></use><use class="frame frame-2" href="#d-loops"></use><use class="frame frame-3" href="#d-loops"></use></svg>
-        <svg class="doodle doodle--g2" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-scrawl"></use><use class="frame frame-2" href="#d-scrawl"></use><use class="frame frame-3" href="#d-scrawl"></use></svg>
+      <div class="head-row">
+        <h2 class="head">Elsewhere</h2><span class="aside lettered">A different perspective</span>
+        <div class="dd dd--phone" aria-hidden="true" data-doodle="camera" style="--x:-12px; --y:-22px; --s:130px; --r:11deg"></div>
       </div>
-      <h2>Elsewhere <span class="aside">— a different perspective</span></h2>
+      <!-- ── PHOTO ── 720×960 (3:4) in /img. The notes on top are data-marks,
+           from drawings.js; leave the <svg> out for a photo without any. -->
       <div class="gallery">
-        <!-- ── TILE ── 720×960 (3:4) in /img. Each tile's size and shape
-             come from its place in the mosaic (style.css, Photos), and the
-             photo is cropped to fit, so order matters: 1st is the large tile,
-             5th the wide one across the bottom. -->
         <figure>
-          <img src="img/travel-barcelona.jpg" alt="The towers of the Sagrada Família against a clear evening sky" width="720" height="960" loading="lazy">
+          <div class="shot">
+            <img src="img/travel-barcelona.jpg" alt="The towers of the Sagrada Família against a clear evening sky" width="720" height="960" loading="lazy">
+            <svg data-marks="barcelona" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          </div>
           <figcaption>Sagrada Família, Barcelona, Spain</figcaption>
         </figure>
-        <!-- ── /TILE ── -->
         <figure>
-          <img src="img/travel-tunis.jpg" alt="A narrow whitewashed alley with blue doors and window grilles, the sea at its far end" width="720" height="960" loading="lazy">
+          <div class="shot">
+            <img src="img/travel-tunis.jpg" alt="A narrow whitewashed alley with blue doors and window grilles, the sea at its far end" width="720" height="960" loading="lazy">
+            <svg data-marks="tunis" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          </div>
           <figcaption>Tunis, Tunisia</figcaption>
         </figure>
         <figure>
-          <img src="img/travel-pisa.jpg" alt="The Leaning Tower of Pisa above a crowd of visitors on the square" width="720" height="960" loading="lazy">
+          <div class="shot">
+            <img src="img/travel-pisa.jpg" alt="The Leaning Tower of Pisa above a crowd of visitors on the square" width="720" height="960" loading="lazy">
+            <svg data-marks="pisa" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          </div>
           <figcaption>Pisa, Italy</figcaption>
         </figure>
         <figure>
-          <img src="img/travel-nara.jpg" alt="Skyler standing beside an antlered deer in a park" width="720" height="960" loading="lazy">
+          <div class="shot">
+            <img src="img/travel-nara.jpg" alt="Skyler standing beside an antlered deer in a park" width="720" height="960" loading="lazy">
+            <svg data-marks="nara" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          </div>
           <figcaption>Nara, Japan</figcaption>
         </figure>
         <figure>
-          <img src="img/travel-shibuya.jpg" alt="Shibuya Crossing under a wide blue sky, lined with lit billboards" width="720" height="960" loading="lazy">
+          <div class="shot">
+            <img src="img/travel-shibuya.jpg" alt="Shibuya Crossing under a wide blue sky, lined with lit billboards" width="720" height="960" loading="lazy">
+            <svg data-marks="shibuya" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          </div>
           <figcaption>Shibuya, Tokyo, Japan</figcaption>
         </figure>
         <figure>
-          <img src="img/travel-carthage.jpg" alt="Two Roman columns rising from stone ruins under a bright sun" width="720" height="960" loading="lazy">
+          <div class="shot">
+            <img src="img/travel-carthage.jpg" alt="Two Roman columns rising from stone ruins under a bright sun" width="720" height="960" loading="lazy">
+            <svg data-marks="carthage" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          </div>
           <figcaption>Carthaginian Ruins, Tunisia</figcaption>
         </figure>
       </div>
+      <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="plane" style="--x:48%; --s:172px; --r:23deg"></div>
     </div>
   </section>
 
   <!-- ═══ CONTACT ═══ -->
-  <section class="section fade-in contact" id="contact">
+  <section class="section contact" id="contact">
+    <div class="scatter" aria-hidden="true">
+      <div class="dd" data-doodle="tornado" style="--x:calc(100% - 334px); --y:-14px; --s:300px; --r:-5deg"></div>
+      <div class="dd" data-doodle="dumbbell" style="--x:54%; --y:-1%; --s:206px; --r:19deg; --o:0.55"></div>
+      <div class="dd dd--wide" data-doodle="sine" style="--x:55%; --y:62%; --s:200px; --r:-12deg; --o:0.45"></div>
+    </div>
     <div class="wrap">
-      <span class="node" aria-hidden="true"></span>
-      <div class="doodles doodles--in" aria-hidden="true">
-        <svg class="doodle doodle--c1 doodle--lit" viewBox="0 0 100 100"><use class="hl" href="#d-swipe"></use><use class="frame frame-1" href="#d-star"></use><use class="frame frame-2" href="#d-star"></use><use class="frame frame-3" href="#d-star"></use></svg>
-        <svg class="doodle doodle--c2" viewBox="0 0 100 100"><use class="frame frame-1" href="#d-wave"></use><use class="frame frame-2" href="#d-wave"></use><use class="frame frame-3" href="#d-wave"></use></svg>
+      <div class="head-row">
+        <h2 class="head">Connect With Me</h2>
       </div>
-      <h2>Connect With Me</h2>
-
-      <!-- The address as the whole bar, the four profiles sharing one row of
-           the same width beneath it. Both are children of the same grid, so
-           the widths line up by construction rather than by matching numbers.
-
-           TODO: the Instagram and Spotify hrefs are placeholders — swap in the
-           real profile URLs. Left obviously wrong on purpose so they cannot
-           ship quietly pointing somewhere unintended.
-
-           The bar starts as a reveal button; script.js assembles the address
-           from the two halves below and swaps in the mailto link, so this copy
-           never sits in the source as one scrapeable string. -->
+      <!-- Starts as a reveal button; script.js assembles the address on click,
+           so it isn't sitting in the page for scrapers. -->
       <div class="contact-links">
-        <button class="contact-mail" type="button" aria-label="Click to reveal email address"
-                data-user="skyler.xiao" data-domain="mail.mcgill.ca">
-          <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
-          <span>Click to reveal</span>
-        </button>
-
+        <button class="contact-mail" type="button"
+                data-user="skyler.xiao" data-domain="mail.mcgill.ca"><span>Click to reveal email</span></button>
         <div class="contact-profiles">
           <a class="profile" href="https://github.com/skiller99668" target="_blank" rel="noopener">
             <svg class="icon icon--solid" aria-hidden="true"><use href="#i-github"></use></svg>
@@ -770,26 +669,27 @@
             <span class="profile-label">Letterboxd</span></a>
         </div>
       </div>
+      <div class="dd dd--phone dd--gap" aria-hidden="true" data-doodle="sine" style="--x:34%; --s:170px; --r:-7deg"></div>
     </div>
   </section>
-
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">
-    <!-- A drawing title block: the labelled box every sheet carries in its
-         bottom-right corner. Fields, not decoration — each cell is true. -->
-    <dl class="title-block">
-      <div class="tb-title"><dt>Title</dt><dd>Skyler Xiao — Portfolio</dd></div>
-      <div><dt>Drawn by</dt><dd>S. Xiao</dd></div>
-      <div><dt>Date</dt><dd>2026</dd></div>
-      <div class="tb-wide"><dt>Method</dt><dd>Built by hand — HTML, CSS &amp; JavaScript</dd></div>
-      <div><dt>Scale</dt><dd>NTS</dd></div>
-      <div><dt>Rights</dt><dd>&copy; 2026 Skyler Xiao</dd></div>
-    </dl>
-  </div>
+  <!-- The title block every drawing carries in its bottom-right corner.
+       Fields, not decoration — each cell is true. -->
+  <dl class="title-block">
+    <div class="tb-title"><dt>Title</dt><dd>Skyler Xiao — Portfolio</dd></div>
+    <div><dt>Drawn by</dt><dd>S. Xiao</dd></div>
+    <div><dt>Date</dt><dd>2026</dd></div>
+    <div><dt>Scale</dt><dd>NTS</dd></div>
+    <div class="tb-wide"><dt>Method</dt><dd>Built by hand — HTML, CSS &amp; JavaScript</dd></div>
+    <div><dt>Rights</dt><dd>&copy; 2026 Skyler Xiao</dd></div>
+  </dl>
 </footer>
+</div>
 
+<script src="drawings.js"></script>
+<script src="roll.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

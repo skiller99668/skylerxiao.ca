@@ -194,6 +194,26 @@
       G(T(8, 134, ['Low pass', 'ƒc = 1 / 2πRC']), 'egg');
   }
 
+  /* A radio board: micro in the middle, header on the left, antenna on the right. */
+  function pcb() {
+    var pins = '', pads = '', i;
+    for (i = 0; i < 8; i++) {
+      var k = 67 + i * 6.3;
+      pins += L(92, k, 98, k, 'v') + L(148, k, 154, k, 'v') + L(k + 34, 58, k + 34, 64, 'v') + L(k + 34, 114, k + 34, 120, 'v');
+    }
+    for (i = 0; i < 6; i++) pads += C(32, 63 + i * 10, 2, 'v') + C(41, 63 + i * 10, 2, 'v');
+    return R(18, 24, 214, 130, 'o fillp', 7) + R(24, 30, 202, 118, 'h dim', 4) +
+      [[33, 39], [217, 39], [33, 139], [217, 139]].map(function (p) { return C(p[0], p[1], 6, 'o fillp') + C(p[0], p[1], 9, 'f'); }).join('') +
+      R(26, 57, 21, 62, 'v fillp') + pads + pins + R(98, 64, 50, 50, 'o fillp', 2) + R(106, 72, 34, 34, 'v hat', 1) + C(102.500, 68.500, 1.6, 'a') +
+      P('M92 73.300H80L70 63H41M92 85.900H76L63 73H41M92 98.500H70L64 93H41M92 104.800H76L68 113H41', 'v sig') +
+      P('M113.600 58V48L103 38H76M126.200 58V46L134 38H160M138.800 58V52L146 45H160', 'v sig') +
+      C(73, 38, 3, 'v') + R(160, 34, 11, 7, 'v led') + R(160, 42, 11, 7, 'v led') + P('M171 37.500H184L190 43M171 45.500H182L190 53', 'v') + C(192, 45, 3, 'v') + C(192, 55, 3, 'v') +
+      P('M154 85.900H170M184 85.900H206', 'o sig') + R(170, 81, 14, 10, 'v hat') + P('M154 78H204M154 94H204', 'h dim') + R(206, 74, 14, 24, 'v fillp') + R(220, 79, 24, 14, 'o hat') + L(248, 86, 258, 86, 'c') +
+      P('M154 104.800H162L170 113V118', 'v sig') + R(162, 118, 24, 15, 'v fillp') + L(166, 133, 166, 138, 'v') + L(174, 133, 174, 138, 'v') + L(182, 133, 182, 138, 'v') + C(200, 124, 8, 'v fillp') + C(200, 124, 4, 'v') +
+      P('M113.600 120V130M126.200 120V130', 'v') + R(108, 130, 24, 10, 'v fillp', 5) + P('M101 120V126L87 140H66', 'v sig') + C(63, 140, 3, 'v') + R(70, 124, 12, 6, 'v') + R(52, 124, 12, 6, 'v') +
+      G(T(120, 14, 'STM32F407', 'middle') + lead(156, 10, 140, 62) + T(262, 72, ['RF', 'out'], 'end') + T(125, 174, 'Lights up, or it doesn’t', 'middle'), 'egg');
+  }
+
   /* ── Constructions: the old random marks, now drawn with instruments ── */
 
   function spiral() {
@@ -218,57 +238,57 @@
     var pts = [], N = 14; for (var i = 0; i < N; i++) [[-0.32, 58], [-0.17, 72], [0.17, 72], [0.32, 58]].forEach(function (q) { var a = (i + q[0]) / N * Math.PI * 2; pts.push([90 + Math.cos(a) * q[1], 90 + Math.sin(a) * q[1]]); });
     return G(poly(pts, 'o') + C(90, 90, 44, 'v') + C(90, 90, 15, 'o hat') + R(86, 70, 8, 8, 'v fillp'), 'turn') + C(90, 90, 65, 'c') + L(8, 90, 172, 90, 'c') + L(90, 8, 90, 172, 'c') + G(T(150, 26, 'Z = 14'), 'egg');
   }
-  function cloud() {
-    var d = 'M30 40', arcs = [[22, 0], [24, -4], [22, 3], [24, 0], [22, 2], [14, 16], [2, 22], [-8, 20], [-22, 4], [-24, 0], [-22, 2], [-24, -4], [-22, 2], [-14, -14], [-2, -22], [6, -27]];
-    arcs.forEach(function (a) { var r = Math.hypot(a[0], a[1]) * 0.56; d += 'a' + n(r) + ' ' + n(r) + ' 0 0 1 ' + a[0] + ' ' + a[1]; });
-    return P(d, 'o') + poly([[180, 82], [196, 110], [164, 110]], 'v') + T(180, 107, '2', 'middle', 13) + G(T(86, 72, 'Rev. 2', 'middle'), 'egg');
-  }
-
-  /* ── The hero drawing: the ESP-32 alarm clock, general arrangement ── */
+  /* ── The hero drawing: the ESP32 alarm clock, its parts laid out and wired ──
+     From the build itself: what is on which pin is in the AlarmClock repo. */
   function clock(narrow) {
-    var out = '', keys = ['1', '2', '3', 'A', '4', '5', '6', 'B', '7', '8', '9', 'C', '✱', '0', '#', 'D'];
-    /* LED sunrise: sun on the horizon of the case */
-    for (var i = 0; i <= 10; i++) { var a = (180 + i * 18) * rad, r0 = 84, r1 = i % 2 ? 98 : 108; out += L(250 + Math.cos(a) * r0, 150 + Math.sin(a) * r0, 250 + Math.cos(a) * r1, 150 + Math.sin(a) * r1, i % 2 ? 'v' : 'o'); }
-    out += P('M176 150A74 74 0 0 1 324 150', 'o') + P('M184 150A66 66 0 0 1 316 150', 'v');
-    for (i = 0; i < 9; i++) { a = (190 + i * 20) * rad; out += C(250 + Math.cos(a) * 70, 150 + Math.sin(a) * 70, 2.4, 'v'); }
-    /* case, shown with its wall cut in section */
-    out += P('M110 150H390A10 10 0 0 1 400 160V384A10 10 0 0 1 390 394H110A10 10 0 0 1 100 384V160A10 10 0 0 1 110 150ZM112 160A2 2 0 0 0 110 162V382A2 2 0 0 0 112 384H388A2 2 0 0 0 390 382V162A2 2 0 0 0 388 160Z', 'o hat', ' fill-rule="evenodd"');
-    out += R(120, 394, 26, 8, 'v') + R(354, 394, 26, 8, 'v');
-    /* snooze: the button with the travel */
-    out += P('M360 150V141A4 4 0 0 1 364 137H386A4 4 0 0 1 390 141V150', 'o hat') + P('M360 131V126A4 4 0 0 1 364 122H386A4 4 0 0 1 390 126V131', 'h');
-    /* LCD */
-    out += R(126, 176, 248, 66, 'o') + R(136, 185, 228, 48, 'v') + '<text class="t lcd" x="250" y="221" font-size="36" text-anchor="middle">07:00</text>';
-    [[131, 181], [369, 181], [131, 237], [369, 237]].forEach(function (p) { out += C(p[0], p[1], 2, 'v'); });
+    var out = '', keys = ['1', '2', '3', 'A', '4', '5', '6', 'B', '7', '8', '9', 'C', '✱', '0', '#', 'D'], i, x, y, r;
+    /* wires first, so the parts sit on top: three to the LED strip, eight to
+       the keypad, four to the LCD, two to the buzzer, five to the clock chip */
+    for (i = 0; i < 3; i++) out += P('M120 ' + (66 + i * 6) + 'H' + (104 + i * 4) + 'V' + (198 - i * 4) + 'H' + (244 + i * 4) + 'V' + (228 - i * 8) + 'H258', 'v');
+    for (i = 0; i < 8; i++) out += L(236, 244 + i * 8, 258, 244 + i * 8, 'v');
+    for (i = 0; i < 4; i++) out += P('M' + (330 + i * 5) + ' 182V' + (212 + i * 8) + 'H322', 'v');
+    out += P('M368 244V252H322', 'v') + P('M380 244V260H322', 'v');
+    for (i = 0; i < 5; i++) out += L(322, 292 + i * 8, 350, 292 + i * 8, 'v');
+    /* LED strip: the sunrise, dim to bright */
+    out += R(120, 60, 276, 24, 'o');
+    for (i = 0; i < 8; i++) {
+      x = 137.5 + i * 34.4; r = 4 + i * 2.6;
+      out += R(x - 7, 65, 14, 14, 'v') + C(x, 72, 3.6, 'v') + L(x, 53, x, 53 - r, i > 3 ? 'o' : 'v');
+      if (i) out += L(x - 8, 54, x - 8 - r * 0.42, 54 - r * 0.72, 'v') + L(x + 8, 54, x + 8 + r * 0.42, 54 - r * 0.72, 'v');
+    }
+    /* LCD, 16 characters by 2, the time top left as the firmware prints it */
+    out += R(120, 102, 276, 80, 'o') + R(132, 111, 252, 62, 'v');
+    for (i = 0; i < 32; i++) out += R(138.5 + (i % 16) * 15, i < 16 ? 116 : 143, 14, 25, 'f');
+    for (i = 0, x = []; i < 8; i++) x.push(145.5 + i * 15);
+    out += '<text class="t lcd" x="' + x.join(' ') + '" y="136" font-size="22" text-anchor="middle">07:00:00</text>';
+    [[126, 108], [390, 108], [126, 176], [390, 176]].forEach(function (p) { out += C(p[0], p[1], 2, 'v'); });
     /* keypad */
-    out += R(126, 256, 128, 118, 'o');
-    keys.forEach(function (k, i) { var x = 132 + (i % 4) * 30, y = 261 + (i >> 2) * 28; out += R(x, y, 26, 23, 'v', 3) + T(x + 13, y + 17, k, 'middle', 14); });
-    /* behind the panel: hidden lines */
-    out += R(284, 262, 54, 98, 'h') + R(292, 268, 38, 34, 'h'); for (i = 0; i < 8; i++) out += L(284, 312 + i * 6, 278, 312 + i * 6, 'f') + L(338, 312 + i * 6, 344, 312 + i * 6, 'f');
-    out += R(350, 318, 30, 42, 'h') + C(365, 334, 9, 'h');
-    out += P('M311 262V248H268V300H254M311 248H365V318', 'h') + P('M317 262V252H272', 'h dim');
-    /* In the homepage list there is only room for the top half, so it stops at
-       a break line, which is how a drawing says "and so on". */
-    if (narrow === 'cut') return out + P('M90 315H234L243 304L257 326L266 315H410V420H90Z', 'n fillp') +
-      P('M90 315H234L243 304L257 326L266 315H410', 'v') + L(250, 26, 250, 298, 'c') +
-      T(66, 44, ['LED', 'sunrise'], 'start', 20) + lead(136, 46, 188, 96) +
-      T(440, 66, ['Snooze, with', 'real travel'], 'end', 20) + lead(420, 96, 382, 120);
-    /* On a phone there is no room beside the case, so the notes go above and
-       below it, at a size that can be read. */
-    if (narrow) return out + L(250, 26, 250, 408, 'c') +
-      T(66, 40, ['LED', 'sunrise'], 'start', 19) + lead(134, 42, 188, 96) +
-      T(440, 62, ['Snooze, with', 'real travel'], 'end', 19) + lead(420, 92, 382, 120) +
-      T(66, 446, ['Keypad. Solve the', 'sum to dismiss'], 'start', 19) + lead(120, 424, 172, 378) +
-      T(440, 446, ['ESP-32 & RTC,', 'behind'], 'end', 19) + lead(400, 424, 340, 356);
-    /* axes and dimensions */
-    out += L(250, 26, 250, 418, 'c') + L(86, 150, 414, 150, 'c') + L(100, 404, 100, 432, 'f') + L(400, 404, 400, 432, 'f') + dim(100, 426, 400, 426, 'Not to scale', 116) +
-      /* notes */
-      T(8, 72, ['LED sunrise', 'comes up first'], 'start', 16) + lead(120, 74, 186, 104) +
-      T(4, 206, 'LCD', 'start', 16) + lead(38, 201, 124, 206) +
-      T(4, 292, ['Keypad.', 'Solve the', 'sum to', 'dismiss'], 'start', 16) + lead(72, 288, 124, 300) +
-      T(420, 118, ['Snooze, with', 'real travel'], 'start', 16) + lead(417, 116, 393, 133) +
-      T(420, 206, ['One', 'I²C bus'], 'start', 16) + lead(417, 204, 367, 250) +
-      T(420, 292, ['ESP-32', 'behind'], 'start', 16) + lead(417, 290, 341, 292) +
-      T(420, 362, ['RTC,', 'behind'], 'start', 16) + lead(417, 358, 383, 344);
+    out += R(108, 212, 128, 124, 'o');
+    keys.forEach(function (k, i) { x = 114 + (i % 4) * 30; y = 218 + (i >> 2) * 29; out += R(x, y, 26, 25, 'v', 3) + T(x + 13, y + 18, k, 'middle', 14); });
+    /* ESP32 board: pins, the radio's can and aerial, USB at the foot */
+    out += R(264, 204, 52, 142, 'o fillp') + R(270, 222, 40, 42, 'v') + P('M272 218V209H278V216H284V209H290V216H296V209H302V216H308V209', 'v');
+    for (i = 0; i < 16; i++) out += R(258, 210 + i * 8, 6, 4, 'v') + R(316, 210 + i * 8, 6, 4, 'v');
+    out += T(290, 247, 'ESP32', 'middle', 12) + R(280, 276, 20, 20, 'v') + R(270, 322, 9, 9, 'v') + R(301, 322, 9, 9, 'v') + R(282, 332, 16, 18, 'v');
+    /* buzzer */
+    out += C(374, 224, 20, 'o') + C(374, 224, 14, 'v') + C(374, 224, 3, 'v');
+    /* DS1302, and the coin cell that keeps it going */
+    out += R(350, 282, 46, 54, 'o') + C(376, 309, 15, 'v') + C(376, 309, 11, 'v') + R(354, 304, 6, 11, 'v');
+    /* what is missing, and why the thing exists */
+    out += R(130, 360, 58, 24, 'h', 6) + L(126, 388, 192, 356, 'v') + L(126, 356, 192, 388, 'v');
+    /* On a phone there is no room beside the parts, so the notes go above and
+       below, at a size that can be read. */
+    if (narrow) return out + T(204, 379, 'No snooze button', 'start', 19) +
+      T(66, 2, 'LED sunrise, 15 min early', 'start', 19) + lead(88, 10, 118, 58) +
+      T(66, 424, ['Keypad. Solve the', 'problem to stop it'], 'start', 19) + lead(92, 406, 112, 338) +
+      T(440, 424, ['Buzzer &amp;', 'clock chip'], 'end', 19) + lead(418, 406, 388, 338);
+    /* notes and dimensions */
+    out += T(204, 378, 'No snooze button', 'start', 16) +
+      L(108, 392, 108, 428, 'f') + L(396, 342, 396, 428, 'f') + dim(108, 420, 396, 420, 'Not to scale', 116) +
+      T(-14, 40, ['LED sunrise,', 'dim to bright', 'over 15 min'], 'start', 15) + lead(88, 54, 118, 64) +
+      T(-14, 136, ['LCD,', '16 &#215; 2'], 'start', 16) + lead(46, 131, 118, 136) +
+      T(-14, 246, ['Keypad.', 'Solve the', 'problem to', 'stop it'], 'start', 16) + lead(54, 241, 106, 252) +
+      T(420, 216, 'Buzzer', 'start', 16) + lead(417, 211, 396, 218) +
+      T(420, 288, ['Clock chip.', 'Keeps time', 'without', 'Wi-Fi'], 'start', 16) + lead(417, 283, 398, 296);
     return out;
   }
 
@@ -298,18 +318,19 @@
   function flow(x1, y1, x2, y2, c) { return L(x1, y1, x2, y2, c || 'v') + A(x2, y2, Math.atan2(y2 - y1, x2 - x1)); }
   function code(x, y, s, size) { return '<text class="t code" x="' + x + '" y="' + y + '" font-size="' + (size || 14) + '">' + s + '</text>'; }
 
-  /* Subly: the map, and what sits behind it */
-  function subly() {
-    var pin = function (x, y) { return P('M' + x + ' ' + y + 'c-3 -9 -11 -13 -11 -22a11 11 0 0 1 22 0c0 9 -8 13 -11 22Z', 'o fillp') + C(x, y - 22, 4, 'v'); };
-    return R(30, 48, 356, 226, 'o') +
-      P('M30 128C120 112 210 158 386 132M30 226C150 206 260 236 386 204M118 48C132 122 108 200 146 274M282 48C270 122 302 190 268 274', 'v') +
-      P('M30 134C120 118 210 164 386 138M30 232C150 212 260 242 386 210M125 48C139 122 115 200 153 274M289 48C277 122 309 190 275 274', 'v') +
-      P('M30 72C90 60 160 92 210 48', 'h') + R(46, 150, 40, 26, 'v hat') + R(172, 74, 54, 28, 'v hat') + R(312, 154, 46, 28, 'v hat') + R(178, 244, 50, 18, 'v hat') +
-      C(196, 180, 24, 'o fillp') + T(196, 186, '12', 'middle', 18) + C(338, 96, 18, 'o fillp') + T(338, 102, '5', 'middle', 16) + pin(76, 116) + pin(246, 226) + pin(98, 210) +
-      T(40, 296, 'Listings cluster as you zoom out', 'start', 15) + lead(296, 290, 214, 201) +
-      flow(388, 112, 446, 112) + flow(446, 126, 390, 126) +
-      E(500, 88, 48, 12, 'o') + P('M452 88V152C452 159 474 164 500 164S548 159 548 152V88', 'o') + T(500, 134, 'Postgres', 'middle', 16) +
-      T(512, 50, 'Row-level security', 'middle', 15) + lead(440, 45, 462, 78) + flow(500, 166, 500, 208) + T(510, 192, 'trigger', 'start', 14) + box(434, 212, 132, 42, 'Notifications');
+  /* AirLink: a head seen from above, and the screens it can look at */
+  function airlink(small) {
+    var laptop = function (x, y, w, h) { return R(x, y, w, h, 'o fillp', 4) + R(x + 6, y + 6, w - 12, h - 12, 'v') + P('M' + (x - 13) + ' ' + (y + h + 5) + 'H' + (x + w + 13) + 'L' + (x + w + 7) + ' ' + (y + h + 13) + 'H' + (x - 7) + 'Z', 'o fillp'); };
+    return laptop(177, 66, 78, 50) + laptop(282, 42, 100, 64) + R(430, 62, 36, 66, 'o fillp', 6) + R(435, 69, 26, 50, 'v') +
+      P('M300 90C308 70 318 92 331 68', 'h') + P('M332 60V83L338 78L342 87L347 85L343 76H351Z', 'o fillp') +
+      flow(330, 188, 330, 126, 'o') + flow(306, 194, 236, 138, 'h') + flow(354, 194, 422, 138, 'h') +
+      P('M322 210Q330 197 338 210', 'o fillp') + E(330, 238, 27, 31, 'o fillp') + E(330, 241, 15, 18, 'f') + C(301, 240, 7, 'o hat') + C(359, 240, 7, 'o hat') + L(330, 194, 330, 286, 'c') +
+      P('M286 218A48 48 0 0 1 298 203M374 218A48 48 0 0 0 362 203', 'f') + A(285, 220, 118 * rad) + A(375, 220, 62 * rad) +
+      P('M378 232A12 12 0 0 1 378 248M386 226A21 21 0 0 1 386 254M394 220A30 30 0 0 1 394 260', 'v') +
+      R(414, 206, 38, 70, 'o fillp', 7) + R(419, 213, 28, 54, 'v') + T(460, 238, ['iPhone', 'hub'], 'start', 15) +
+      T(166, 258, ['AirPods read', 'each turn'], 'start', 15) + lead(268, 252, 291, 243) + T(402, 182, 'Look to switch', 'start', 15) +
+      (small ? '' : T(24, 74, ['Turn and nod to', 'move, tilt to', 'scroll'], 'start', 15) + T(216, 50, 'Laptop', 'middle', 15) + T(500, 84, ['Android, too'], 'start', 15) + lead(497, 80, 470, 88) +
+        T(24, 190, ['Say “air left”', 'to click'], 'start', 15));
   }
 
   /* CourtIQ: half a court, and the nine categories */
@@ -363,24 +384,32 @@
 
   /* ── Notes on the photos: a 300 x 400 frame over each one ── */
   var marks = {
-    barcelona: function () { return T(118, 30, ['Under const.', 'since 1882'], 'end', 15) + lead(122, 24, 158, 17) + L(208, 8, 208, 392, 'c') + T(214, 52, 'Crane', 'start', 15) + lead(254, 47, 271, 74); },
-    tunis: function () { return L(0, 40, 134, 262, 'h') + L(300, 74, 134, 262, 'h') + L(300, 372, 134, 262, 'h') + L(0, 392, 134, 262, 'h') + C(134, 262, 7, 'v') + T(162, 196, ['Vanishing pt.', '& the sea'], 'start', 15) + lead(159, 204, 141, 255); },
-    pisa: function () { return L(153, 316, 153, 92, 'h') + L(153, 316, 165, 92, 'c') + P('M153 112A204 204 0 0 1 163 112.5', 'v') + T(204, 96, ['3.97°', 'off plumb'], 'start', 15) + lead(201, 98, 168, 111) + L(62, 128, 122, 128, 'f') + L(62, 312, 122, 312, 'f') + dim(74, 128, 74, 312, '56 m', 50, 15); },
-    nara: function () { return T(22, 92, 'S. Xiao', 'start', 15) + lead(78, 88, 142, 98) + T(238, 236, ['Deer,', 'not to scale'], 'middle', 15) + lead(222, 222, 194, 208); },
-    shibuya: function () { return T(20, 262, ['Everyone', 'crosses here'], 'start', 15) + lead(112, 274, 158, 322) + T(150, 40, 'Clear sky', 'middle', 15); },
-    carthage: function () { return C(93, 35, 24, 'h') + T(126, 34, 'Sun', 'start', 15) + dim(196, 119, 196, 230, 'Still up', 74, 15) + L(162, 119, 204, 119, 'f') + L(168, 230, 204, 230, 'f'); }
+    /* Upright photos are 300 × 400 with 20px notes, wide ones 400 × 300 with 15px: the same size on the page. */
+    barcelona: function () { return T(134, 32, ['Under const.', 'since 1882'], 'end', 20) + lead(138, 25, 158, 17) + L(208, 8, 208, 392, 'c') + T(214, 54, 'Crane', 'start', 20) + lead(277, 48, 284, 74); },
+    tunis: function () { return L(0, 40, 134, 262, 'h') + L(300, 74, 134, 262, 'h') + L(300, 372, 134, 262, 'h') + L(0, 392, 134, 262, 'h') + C(134, 262, 7, 'v') + T(152, 190, ['Vanishing pt.', '& the sea'], 'start', 20) + lead(149, 204, 138, 254); },
+    pisa: function () { return L(153, 316, 153, 92, 'h') + L(153, 316, 165, 92, 'c') + P('M153 112A204 204 0 0 1 163 112.5', 'v') + T(194, 92, ['3.97°', 'off plumb'], 'start', 20) + lead(190, 94, 168, 111) + L(62, 128, 122, 128, 'f') + L(62, 312, 122, 312, 'f') + dim(74, 128, 74, 312, '56 m', 64, 20); },
+    nara: function () { return T(66, 92, 'Me', 'start', 20) + lead(95, 86, 142, 98); },
+    shibuya: function () { return T(16, 258, ['Everyone', 'crosses here'], 'start', 20) + lead(148, 274, 172, 322) + T(150, 42, 'Clear sky', 'middle', 20); },
+    carthage: function () { return C(93, 35, 24, 'h') + T(126, 42, 'Sun', 'start', 20) + dim(196, 119, 196, 230, 'Still up', 92, 19) + L(162, 119, 204, 119, 'f') + L(168, 230, 204, 230, 'f'); },
+    cats: function () { return T(16, 66, 'Pebble', 'start', 20) + lead(92, 59, 130, 36) + T(222, 240, 'Sadie', 'start', 20) + lead(218, 234, 124, 226); },
+    paris: function () { return L(48, 97, 134, 97, 'f') + L(48, 330, 74, 330, 'f') + dim(58, 97, 58, 330, '330 m', 78, 20); },
+    canal: function () { return T(206, 52, 'Sunset', 'start', 20) + lead(202, 46, 184, 112) + T(160, 356, 'Again', 'start', 20) + lead(186, 336, 186, 300); },
+    louise: function () { return L(0, 138, 400, 138, 'c') + T(24, 166, 'Mirror line', 'start', 15) + lead(117, 161, 138, 141); },
+    montreal: function () { return T(20, 96, 'Mount Royal', 'start', 15) + lead(119, 92, 134, 133); },
+    grosmorne: function () { return T(20, 172, ['806 m above', 'sea level'], 'start', 15) + lead(98, 185, 106, 243); },
+    sunset: function () { return T(188, 238, 'Sister', 'start', 15) + lead(241, 233, 287, 224); },
+    lighthouse: function () { return T(84, 206, 'Home', 'start', 20); }
   };
 
-  /* [whole drawing, function, the part worth showing small,
-      and optionally another part for the homepage list, which is wide and low]
+  /* [whole drawing, function, the part worth showing small]
      Small means a phone, or a panel in the homepage list. Shrinking the whole
      drawing that far would take the lettering down to 8px, so the frame closes
      in on the part that matters and the lettering stays readable. */
   var WIDE = '0 8 640 292';
   var views = {
+    'airlink':     [WIDE, airlink,  '160 32 356 254'],
     'waive':       [WIDE, waive,    '296 72 336 214'],
-    'alarm-clock': ['-20 10 556 440', clock, '56 18 392 462', '56 22 392 306'],
-    'subly':       [WIDE, subly,    '24 40 363.5 264'],
+    'alarm-clock': ['-20 10 556 430', clock, '56 -18 392 472'],
     'courtiq':     [WIDE, courtiq,  '292 34 348 264'],
     'snaptex':     [WIDE, snaptex,  '300 44 330 250'],
     'tail':        [WIDE, ring,     '178 34 424 256'],
@@ -391,8 +420,8 @@
   var doodles = {
     cube: ['0 0 256 216', cubeSheet], dumbbell: ['0 0 256 166', dumbbell], plate: ['0 0 220 220', plate], plane: ['0 0 290 236', plane],
     'paper-plane': ['0 0 240 180', paperPlane], tornado: ['0 0 270 244', tornado], shuttle: ['0 0 232 150', shuttle], racket: ['0 0 220 240', racket],
-    camera: ['0 0 250 184', camera], circuit: ['0 0 236 160', circuit], spiral: ['0 0 206 176', spiral], spring: ['0 0 212 104', spring],
-    sine: ['0 0 212 116', sine], cycloid: ['0 0 224 96', cycloid], gear: ['0 0 200 180', gear], cloud: ['0 0 204 124', cloud]
+    camera: ['0 0 250 184', camera], circuit: ['0 0 236 160', circuit], pcb: ['0 0 264 182', pcb], spiral: ['0 0 206 176', spiral], spring: ['0 0 212 104', spring],
+    sine: ['0 0 212 116', sine], cycloid: ['0 0 224 96', cycloid], gear: ['0 0 200 180', gear]
   };
 
   /* The hatch lives here, not in style.css: a pattern has to be in the page
@@ -414,9 +443,9 @@
       if (!small) { el.innerHTML = svg(v); return; }
       /* The inner <svg> does the cropping. The outer one is free to be any
          shape without showing what lies beyond the frame. */
-      var cut = v[3] && el.hasAttribute('data-detail'), f = cut ? v[3] : v[2], b = f.split(' ');
+      var f = v[2], b = f.split(' ');
       el.innerHTML = '<svg viewBox="' + f + '" aria-hidden="true"><svg class="crop" x="' + b[0] + '" y="' + b[1] +
-        '" width="' + b[2] + '" height="' + b[3] + '" viewBox="' + f + '">' + v[1](cut ? 'cut' : true) + '</svg></svg>';
+        '" width="' + b[2] + '" height="' + b[3] + '" viewBox="' + f + '">' + v[1](true) + '</svg></svg>';
     });
   }
   drawViews();
@@ -469,7 +498,7 @@
 
   /* The clocks keep time. */
   function tick() {
-    var d = new Date(), s = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    var d = new Date(), s = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
     each('.lcd', function (face) { if (face.textContent !== s) face.textContent = s; });
   }
   tick(); setInterval(tick, 1000);

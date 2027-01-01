@@ -119,7 +119,7 @@
       <div><div class="dd" data-doodle="sine"></div><b class="lettered">sine</b></div>
       <div><div class="dd" data-doodle="cycloid"></div><b class="lettered">cycloid</b></div>
       <div><div class="dd" data-doodle="gear"></div><b class="lettered">gear</b></div>
-      <div><div class="dd" data-doodle="cloud"></div><b class="lettered">cloud</b></div>
+      <div><div class="dd" data-doodle="pcb"></div><b class="lettered">pcb</b></div>
     </div>
   </section>
 
@@ -127,9 +127,9 @@
     <p>The full drawing is used on case study pages. data-detail gives the closer crop used in the homepage list, and phones always get a crop.</p>
     <pre>&lt;div class="view" data-view="waive" data-detail&gt;&lt;/div&gt;</pre>
     <div class="grid grid--wide">
+      <div><div class="view" data-view="airlink"></div><b class="lettered">airlink</b></div>
       <div><div class="view" data-view="waive"></div><b class="lettered">waive</b></div>
       <div><div class="view" data-view="alarm-clock"></div><b class="lettered">alarm-clock</b></div>
-      <div><div class="view" data-view="subly"></div><b class="lettered">subly</b></div>
       <div><div class="view" data-view="courtiq"></div><b class="lettered">courtiq</b></div>
       <div><div class="view" data-view="snaptex"></div><b class="lettered">snaptex</b></div>
       <div><div class="view" data-view="tail"></div><b class="lettered">tail</b></div>
@@ -137,6 +137,17 @@
       <div><div class="view" data-view="hiring"></div><b class="lettered">hiring</b></div>
       <div><div class="view" data-view="citydata"></div><b class="lettered">citydata</b></div>
     </div>
+  </section>
+
+  <section class="std"><h2 class="head">Videos and photos</h2>
+    <p>A reel goes where a drawing would. It plays in place, slides between its parts, and has a bigger view that closes when you click off it. Needs script.js. Add reel--case on a case study page. Put your own files in as video or img, and YouTube videos as a link with data-youtube.</p>
+    <pre>&lt;div class="reel" aria-label="Alarm clock: a video, then a photo"&gt;
+  &lt;div class="reel-track"&gt;
+    &lt;video src="demo.mp4" poster="poster.jpg" data-length="1:38" preload="none" playsinline controls&gt;&lt;/video&gt;
+    &lt;img src="clock.jpg" alt="..." loading="lazy" data-note="Caption"&gt;
+    &lt;a href="https://www.youtube.com/watch?v=ID" data-youtube="ID" data-note="Caption"&gt;&lt;img src="still.jpg" alt=""&gt;&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
   </section>
 </main>
 </div>

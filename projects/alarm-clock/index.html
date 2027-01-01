@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Alarm clock, from scratch — Skyler Xiao</title>
-  <meta name="description" content="An ESP-32 alarm clock — simulated first, then soldered.">
+  <meta name="description" content="An ESP32 alarm clock that won't stop until I solve a math problem.">
   <link rel="canonical" href="https://skylerxiao.ca/projects/alarm-clock/">
   <meta name="theme-color" content="#17395d">
 
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://skylerxiao.ca/projects/alarm-clock/">
   <meta property="og:title" content="Alarm clock, from scratch — Skyler Xiao">
-  <meta property="og:description" content="An ESP-32 alarm clock — simulated first, then soldered.">
+  <meta property="og:description" content="An ESP32 alarm clock that won't stop until I solve a math problem.">
   <meta property="og:image" content="https://skylerxiao.ca/img/previews/alarm-clock.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://skylerxiao.ca/img/previews/alarm-clock.jpg">
@@ -61,21 +61,26 @@
       <a class="case-back" href="../../#projects"><svg class="icon"><use href="#i-back"></use></svg>Back to projects</a>
 
       <h1>Alarm clock, from scratch</h1>
-      <p class="case-tagline">An ESP-32 alarm clock — simulated first, then soldered.</p>
+      <p class="case-tagline">An ESP32 alarm clock that won't stop until I solve a math problem.</p>
 
-      <figure class="case-shot">
-        <div data-view="alarm-clock" role="img" aria-label="Annotated drawing of the clock: LED sunrise, snooze button, LCD, keypad, and an ESP-32 and RTC behind the panel"></div>
-      </figure>
+      <div class="reel reel--case" aria-label="Alarm clock: a video, then a photo">
+        <div class="reel-track">
+          <video src="../../img/alarm-clock/demo.mp4" poster="../../img/alarm-clock/poster.jpg" data-length="1:38" preload="none" playsinline controls aria-label="The alarm clock on a desk: setting an alarm on the keypad, unplugging it, then solving 14 + 5 to stop it"></video>
+          <img src="../../img/alarm-clock/clock.jpg" alt="The finished clock from above, built into a phone charger box with the LCD and keypad on the lid and the LED strip lit" width="1600" height="900" loading="lazy" data-note="Built into a charger box">
+        </div>
+      </div>
 
       <div class="case-grid">
         <div class="case-body">
-          <p>I wanted an alarm clock that wasn't my phone. This one runs on an ESP-32: firmware in C++, prototyped in Wokwi so the logic was right before anything got soldered.</p>
-          <p>The interesting constraint was the snooze button. On a screen a button is a rectangle; in hardware it has travel, a sound, and a feel, and getting that right took longer than the firmware.</p>
+          <p>Waking up has always been hard for me. It's too easy to hit snooze, or to hit stop while I'm still half asleep. So this alarm has no snooze button: it keeps ringing until I solve a math problem on the keypad. It also isn't my phone, so there's no excuse to have one near my bed.</p>
+          <p>The problems come from an LLM hosted on Groq and run from level 1 to 55, moving up or down with how fast I answered the last one. If the Wi-Fi is down, the clock makes up its own. Getting the prompt right was the hardest part, because a power of 10 has no place in an equation ten seconds after waking up.</p>
+          <p>Starting 15 minutes before the alarm, an LED strip fades from dim to bright like a sunrise. A separate clock chip keeps the time, so the alarm still goes off without Wi-Fi. I ordered the wrong one by accident, a DS1302 instead of the DS1307 I'd designed for, and had to rewrite a lot of the logic to suit it.</p>
+          <p>I built nearly all of it in Wokwi, a free simulator, before buying any parts. It was my first real project from start to finish, and I still use it every morning.</p>
         </div>
         <aside class="case-meta">
           <div>
             <h2>When</h2>
-            <p>2025 &middot; Personal build</p>
+            <p>Summer 2026 &middot; Personal build</p>
           </div>
           <div>
             <h2>Role</h2>
@@ -84,10 +89,14 @@
           <div>
             <h2>Built with</h2>
             <div class="tags">
+              <span class="tag">Smart alarm</span>
+              <span class="tag">Embedded</span>
               <span class="tag">C++</span>
-              <span class="tag">ESP-32</span>
+              <span class="tag">ESP32</span>
+              <span class="tag">I2C</span>
               <span class="tag">PlatformIO</span>
               <span class="tag">Wokwi</span>
+              <span class="tag">Groq API</span>
             </div>
           </div>
         </aside>

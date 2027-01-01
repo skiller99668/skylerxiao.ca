@@ -103,7 +103,7 @@ html { scroll-padding: calc(var(--bar) + 8px) 0 calc(var(--roll) + 10px); }
 .project-tab { width: auto; padding: 0; font-size: clamp(16px, 4.7vw, 21px); }
 .project-panel { order: 1; flex: 1; display: flex; }
 .project-panel-in { flex: 1; grid-template: minmax(var(--view-h), 1fr) auto / minmax(0, 1fr); gap: 8px; padding: 0 16px 12px; }
-.view { position: relative; align-self: stretch; min-height: var(--view-h); }    /* takes up any slack in a short sheet */
+.view, .project .reel { position: relative; align-self: stretch; min-height: var(--view-h); }    /* takes up any slack in a short sheet */
 .view svg { position: absolute; inset: 0; height: 100%; }
 .view svg svg { position: static; }
 .project-panel p { font-size: 15px; line-height: 1.45; }
@@ -124,21 +124,27 @@ html { scroll-padding: calc(var(--bar) + 8px) 0 calc(var(--roll) + 10px); }
 .is-stack .project-tab-h::after { content: counter(sheet) " of " counter(total); }
 
 /* Every drawing is drawn in, left to right, as its sheet arrives. */
-.is-stack .view { clip-path: inset(0 100% 0 0); transition: clip-path 1s var(--ease) .1s; }
-.is-stack .is-seen .view { clip-path: inset(0 -2% 0 0); }
+.is-stack :is(.view, .reel) { clip-path: inset(0 100% 0 0); transition: clip-path 1s var(--ease) .1s; }
+.is-stack .is-seen :is(.view, .reel) { clip-path: inset(0 -2% 0 0); }
 
-/* ── Awards: a small seal, with the words beside it ───────── */
-.plates { gap: 22px; }
-.plate-item { width: 100%; }
-.plate-item:has(.plate-note) { width: 100%; }    /* on its own line: older iPhones drop any rule that mentions :has */
-.plate { display: block; aspect-ratio: auto; text-align: left; }
-.plate svg { inset: 0 auto auto 0; width: 116px; height: 116px; }
-.plate h3 { display: grid; grid-template-columns: 116px minmax(0, 1fr); column-gap: 18px; align-content: center; min-height: 116px; font-size: 17px; }
-.plate b { grid-row: 1 / span 3; place-self: center; max-width: 78px; font-size: 19px; line-height: 1.05; text-align: center; }
-.plate span { grid-column: 2; }
-.plate-note { margin-top: 10px; font-size: 15px; }
+/* ── Awards: two to a row, the words centered under each seal ─ */
+.plates { justify-content: center; gap: 26px 14px; }
+.plate-item { width: calc(50% - 7px); max-width: 220px; }
+.plate { display: block; aspect-ratio: auto; }
+.plate svg { inset: 0 0 auto; width: 128px; height: 128px; margin: 0 auto; }
+.plate h3 { font-size: clamp(14px, 4vw, 16px); }
+.plate b { display: grid; place-content: center; width: 84px; height: 128px; margin: 0 auto 8px; font-size: 21px; line-height: 1.05; }
+.plate-note { margin-top: 5px; font-size: 15px; }
 
-/* ── Photos: a strip to swipe ─────────────────────────────── */
+/* ── Photos: the same two rows, sized for one screen. Swipe them, or use
+   the arrows. (Without script.js, a strip to swipe.) ─────────────────── */
+.wheel {
+  --shot-h: clamp(120px, min((100svh - 282px) / 2, 62vw), 300px);
+  margin: 0 calc(var(--pad) * -1);
+}
+.wheel-btn { width: 48px; height: 48px; }
+.gallery.is-wheel { gap: 13px; padding: 18px 0; }
+.is-wheel figcaption { margin: 6px -8px 0; font-size: 13.5px; line-height: 1.2; }
 .gallery {
   display: flex; gap: 22px;
   margin: 0 calc(var(--pad) * -1); padding: 11px var(--pad) 4px;
@@ -147,13 +153,14 @@ html { scroll-padding: calc(var(--bar) + 8px) 0 calc(var(--roll) + 10px); }
 }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery figure { flex: 0 0 min(74vw, 330px); scroll-snap-align: start; }
+.gallery .is-wide { flex-basis: min(88vw, 440px); }
 .gallery figcaption { margin-top: 10px; font-size: 15px; }
 
 /* ── Contact and title block ──────────────────────────────── */
 .contact-mail { height: 68px; font-size: 18px; }
 .contact-profiles { margin-top: 12px; }
 .profile { font-size: 17px; }
-.site-footer { padding: 0; }
+.site-footer { padding: 0; }                     /* case studies; the homepage ends on Connect */
 .title-block { width: 100%; margin: 0; border-width: 1.5px 0 0; }
 .title-block > div { padding-left: var(--pad); }
 .title-block > div:nth-child(3), .title-block > div:nth-child(4) { padding-left: 12px; }
@@ -166,7 +173,12 @@ html { scroll-padding: calc(var(--bar) + 8px) 0 calc(var(--roll) + 10px); }
 .case-back { margin-bottom: 14px; }
 .case h1 { font-size: clamp(2.6rem, 14vw, 4.4rem); }
 .case-shot { padding: 12px; margin: 24px 0 28px; }
-.case-grid { grid-template-columns: 1fr; gap: 24px; }
+.case-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.case-grid--long .case-meta { position: static; order: -1; }        /* the facts before a long read, not after it */
+.case-body h2 { margin-top: 36px; font-size: 24px; }
+.case-body pre { font-size: 13px; padding: 12px; }
+.case-body table { font-size: 15px; }
+.case-body :is(th, td) { padding: 7px 8px; }
 .btn { flex: 1 1 100%; justify-content: center; }
 
 /* ── Doodles ─────────────────────────────────────────────────
@@ -175,6 +187,20 @@ html { scroll-padding: calc(var(--bar) + 8px) 0 calc(var(--roll) + 10px); }
 .scatter { display: none; }
 .dd--phone { display: block; }
 .name .dd--phone { top: var(--y); }
+@media (max-width: 380px) { .notes .dd--phone { right: -50px; } }   /* clear of the clock's caption */
+
+/* ── Reels ───────────────────────────────────────────────────
+   In place there is only room for the picture: tap it to play or
+   pause. The rest of the controls are in the bigger view. */
+.reel > .reel-track, .reel-box { width: min(100%, var(--view-h) * 16 / 9); }
+.project .reel { display: grid; align-items: center; }
+.reel--case { --view-h: 60svh; margin: 24px 0 28px; }
+.reel-box:not(:modal) .reel-bar { position: absolute; right: 7px; top: 7px; z-index: 1; height: auto; margin: 0; }
+.reel-box:not(:modal) .reel-bar > :not(.reel-size) { display: none; }
+.reel-box:not(:modal) .reel-size { width: 40px; height: 40px; margin: 0; border: 1.5px solid var(--ink); background: var(--paper); }
+.reel-go { width: 40px; height: 40px; }
+.reel .reel-box:modal { --gap: 5px; padding: 8px 8px 0; }
+@media (orientation: landscape) { .reel .reel-box:modal { --gap: 14px; } }
 
 /* ── The roll ────────────────────────────────────────────────
    After the first unroll, roll.js moves its canvas in here. Sticky,
@@ -192,5 +218,5 @@ html { scroll-padding: calc(var(--bar) + 8px) 0 calc(var(--roll) + 10px); }
   .project-panel-in { grid-template: minmax(var(--view-h), auto) / minmax(0, 6fr) minmax(0, 7fr); gap: 22px; }
 }
 /* Older iPhones: no svh before iOS 15.4, no clip before 16. */
-@supports not (height: 100svh) { :root { --view-h: 150px; } }
+@supports not (height: 100svh) { :root { --view-h: 150px; } .wheel { --shot-h: min(46vw, 200px); } }
 @supports not (overflow: clip) { body { overflow-x: hidden; } }

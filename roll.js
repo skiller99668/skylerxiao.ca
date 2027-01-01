@@ -53,6 +53,7 @@
   var vw = 0, vh = 0, dpr = 1, fat = 40, half = 74, side = 0, end = 0, total = 1;
   var paper = null, label = null, labelAt = -9999, busy = false, frame = 0;
   var small = false, swell = 0, dock = null;    // phones only
+  var grab = null;                             // with a mouse: the part you can click
 
   /* ── The outside of the sheet ──────────────────────────────
      Bare paper, with the drawing just showing through from the
@@ -149,6 +150,7 @@
     var c = scrollY + y, r = thick(end - c), hide;
     hide = r < 0.6 ? 'hidden' : 'visible';
     if (cv.style.visibility !== hide) cv.style.visibility = under.style.visibility = hide;
+    if (grab) { grab.style.visibility = hide; grab.style.height = 2 * r + 'px'; grab.style.transform = 'translateY(' + (y - r).toFixed(2) + 'px)'; }
     if (r < 0.6) return;
 
     /* Both layers hang off the bottom of the window in CSS and are lifted from
@@ -247,10 +249,13 @@
     if (window.ResizeObserver) new ResizeObserver(function () { measure(); tick(); }).observe(sheet);
 
     /* With a mouse, a click on the roll gives it a push. Not on touch: it lies
-       right where a thumb rests. */
+       right where a thumb rests. The canvas is taller than the roll (shadows),
+       so a strip exactly its size takes the clicks and nothing near it is blocked. */
     if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      cv.classList.add('can-push');
-      cv.addEventListener('click', function () { scrollBy({ top: vh * 0.7, behavior: 'smooth' }); });
+      grab = document.createElement('div'); grab.className = 'roll-grab'; grab.setAttribute('aria-hidden', 'true');
+      grab.addEventListener('click', function () { scrollBy({ top: vh * 0.7, behavior: 'smooth' }); });
+      document.body.appendChild(grab);
+      if (!busy) draw(rest());
     }
   }
 

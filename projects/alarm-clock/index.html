@@ -1,24 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Alarm clock, from scratch — Skyler Xiao</title>
-  <meta name="description" content="An ESP-32 alarm clock — simulated first, then soldered.">
+  <meta name="description" content="An ESP32 alarm clock that won't stop until I solve a math problem.">
   <link rel="canonical" href="https://skylerxiao.ca/projects/alarm-clock/">
-  <meta name="theme-color" content="#FBFBF9">
-
-  <script>
-    document.documentElement.className = 'js';
-    window.revealFailsafe = setTimeout(function () {
-      document.documentElement.className = 'no-js';
-    }, 4000);
-  </script>
+  <meta name="theme-color" content="#17395d">
 
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://skylerxiao.ca/projects/alarm-clock/">
   <meta property="og:title" content="Alarm clock, from scratch — Skyler Xiao">
-  <meta property="og:description" content="An ESP-32 alarm clock — simulated first, then soldered.">
+  <meta property="og:description" content="An ESP32 alarm clock that won't stop until I solve a math problem.">
   <meta property="og:image" content="https://skylerxiao.ca/img/previews/alarm-clock.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://skylerxiao.ca/img/previews/alarm-clock.jpg">
@@ -26,9 +19,10 @@
   <link rel="icon" href="../../favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Short+Stack&display=swap" rel="stylesheet">
   <!-- Relative so the page works served AND opened from disk. -->
   <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../phone.css" media="(max-width: 720px), (max-height: 500px) and (pointer: coarse)">
 </head>
 <body>
 
@@ -44,9 +38,12 @@
   </symbol>
 </svg>
 
-<nav class="nav">
+<div class="sheet">
+<div class="border" aria-hidden="true"></div>
+
+<nav class="nav nav--case">
   <div class="wrap">
-    <a href="../../" class="nav-sig">SX</a>
+    <a href="../../" class="nav-sig">S. Xiao</a>
     <div class="nav-links">
       <a href="../../#projects" class="nav-link">All projects</a>
       <a href="../../#contact" class="nav-link">Contact</a>
@@ -55,25 +52,36 @@
 </nav>
 
 <main>
-  <article class="case" style="--brush: var(--brush-clock)">
+  <article class="case">
+    <div class="scatter" aria-hidden="true">
+      <div class="dd dd--wide" data-doodle="circuit" style="--x:calc(100% - 262px); --y:70px; --s:228px; --r:-9deg"></div>
+      <div class="dd dd--wide" data-doodle="sine" style="--x:calc(100% - 226px); --y:80%; --s:204px; --r:11deg"></div>
+    </div>
     <div class="wrap">
       <a class="case-back" href="../../#projects"><svg class="icon"><use href="#i-back"></use></svg>Back to projects</a>
 
-      <p class="case-eyebrow">2025 &middot; Personal build</p>
-      <h1><span class="mark">Alarm clock, from scratch</span></h1>
-      <p class="case-tagline">An ESP-32 alarm clock — simulated first, then soldered.</p>
-      
+      <h1>Alarm clock, from scratch</h1>
+      <p class="case-tagline">An ESP32 alarm clock that won't stop until I solve a math problem.</p>
 
-      <figure class="case-shot">
-        <img src="../../img/previews/alarm-clock.jpg" alt="Alarm clock, from scratch interface" width="800" height="500">
-      </figure>
+      <div class="reel reel--case" aria-label="Alarm clock: a video, then a photo">
+        <div class="reel-track">
+          <video src="../../img/alarm-clock/demo.mp4" poster="../../img/alarm-clock/poster.jpg" data-length="1:38" preload="none" playsinline controls aria-label="The alarm clock on a desk: setting an alarm on the keypad, unplugging it, then solving 14 + 5 to stop it"></video>
+          <img src="../../img/alarm-clock/clock.jpg" alt="The finished clock from above, built into a phone charger box with the LCD and keypad on the lid and the LED strip lit" width="1600" height="900" loading="lazy" data-note="Built into a charger box">
+        </div>
+      </div>
 
       <div class="case-grid">
         <div class="case-body">
-          <p>I wanted an alarm clock that wasn't my phone. This one runs on an ESP-32: firmware in C++, prototyped in Wokwi so the logic was right before anything got soldered.</p>
-          <p>The interesting constraint was the snooze button. On a screen a button is a rectangle; in hardware it has travel, a sound, and a feel, and getting that right took longer than the firmware.</p>
+          <p>Waking up has always been hard for me. It's too easy to hit snooze, or to hit stop while I'm still half asleep. So this alarm has no snooze button: it keeps ringing until I solve a math problem on the keypad. It also isn't my phone, so there's no excuse to have one near my bed.</p>
+          <p>The problems come from an LLM hosted on Groq and run from level 1 to 55, moving up or down with how fast I answered the last one. If the Wi-Fi is down, the clock makes up its own. Getting the prompt right was the hardest part, because a power of 10 has no place in an equation ten seconds after waking up.</p>
+          <p>Starting 15 minutes before the alarm, an LED strip fades from dim to bright like a sunrise. A separate clock chip keeps the time, so the alarm still goes off without Wi-Fi. I ordered the wrong one by accident, a DS1302 instead of the DS1307 I'd designed for, and had to rewrite a lot of the logic to suit it.</p>
+          <p>I built nearly all of it in Wokwi, a free simulator, before buying any parts. It was my first real project from start to finish, and I still use it every morning.</p>
         </div>
         <aside class="case-meta">
+          <div>
+            <h2>When</h2>
+            <p>Summer 2026 &middot; Personal build</p>
+          </div>
           <div>
             <h2>Role</h2>
             <p>Firmware &amp; hardware</p>
@@ -81,17 +89,20 @@
           <div>
             <h2>Built with</h2>
             <div class="tags">
+              <span class="tag">Smart alarm</span>
+              <span class="tag">Embedded</span>
               <span class="tag">C++</span>
-              <span class="tag">ESP-32</span>
+              <span class="tag">ESP32</span>
+              <span class="tag">I2C</span>
               <span class="tag">PlatformIO</span>
               <span class="tag">Wokwi</span>
+              <span class="tag">Groq API</span>
             </div>
           </div>
         </aside>
       </div>
 
       <div class="btn-row case-actions">
-        
         <a class="btn btn--primary" href="https://github.com/skiller99668/AlarmClock" target="_blank" rel="noopener"><svg class="icon icon--solid"><use href="#i-github"></use></svg>View the code</a>
       </div>
     </div>
@@ -99,12 +110,21 @@
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">
-    <span>Built by hand — HTML, CSS &amp; JavaScript</span>
-    <span>&copy; 2026 Skyler Xiao</span>
-  </div>
+  <!-- A drawing title block: the labelled box every sheet carries in its
+       bottom-right corner. Fields, not decoration — each cell is true. -->
+  <dl class="title-block">
+    <div class="tb-title"><dt>Title</dt><dd>Alarm clock, from scratch — Case study</dd></div>
+    <div><dt>Drawn by</dt><dd>S. Xiao</dd></div>
+    <div><dt>Date</dt><dd>2026</dd></div>
+    <div><dt>Scale</dt><dd>NTS</dd></div>
+    <div class="tb-wide"><dt>Method</dt><dd>Built by hand — HTML, CSS &amp; JavaScript</dd></div>
+    <div><dt>Rights</dt><dd>&copy; 2026 Skyler Xiao</dd></div>
+  </dl>
 </footer>
+</div>
 
+<script src="../../drawings.js"></script>
+<script src="../../roll.js"></script>
 <script src="../../script.js"></script>
 </body>
 </html>

@@ -1,0 +1,222 @@
+/* ============================================================
+   skylerxiao.ca — the phone version
+
+   Loaded after style.css, and only on phones: the media attribute
+   on its <link> decides. drawings.js reads that same attribute, so
+   the CSS and the scripts can never disagree about what a phone is.
+
+   The words, links and pictures are the desktop's own, in the same
+   index.html. Only the drawing sheet changes:
+
+   - No desk and no border at the sides. The paper runs edge to edge
+     and the space goes to the content.
+   - The name fills the width, on two lines.
+   - Each project is one sheet that fits one screen. Scrolling lays
+     the next one on top of it.
+   - The roll is slim, and part of the page rather than pinned over
+     it, so it cannot jump when the browser's toolbar slides.
+   - Doodles never get a row of their own. They sit beside headings
+     or hang off an edge. Tap one to pick it up.
+
+   Sizes are worked out for what a phone really shows: a 390 x 844
+   screen has only about 390 x 664 left once the browser's bars are drawn.
+   ============================================================ */
+
+:root {
+  --side: 0px;
+  --pad: 20px;
+  --col: 100%;
+  --bar: 49px;                           /* height of the nav */
+  --view-h: clamp(118px, calc(100svh - 424px), 200px);   /* project drawings */
+}
+html { scroll-padding: calc(var(--bar) + 8px) 0 calc(var(--roll) + 10px); }
+
+.sheet { margin: 0 0 48px; box-shadow: 0 10px 20px -6px rgba(0, 0, 0, .75); }
+.sheet::after { height: 46px; }
+.border { display: none; }
+.wrap { max-width: 640px; }
+.section { padding: 26px 0 70px; }
+.head { margin-bottom: 24px; font-size: 1.7rem; }
+.head-row { position: relative; }
+.aside { display: block; width: fit-content; margin: -12px 0 16px; font-size: 15px; }
+
+/* ── Nav: five links, all in reach ───────────────────────── */
+.nav { margin: 0; border-bottom-width: 1px; box-shadow: 0 3px 0 var(--paper), 0 4px 0 rgba(236, 232, 217, .28); }
+.nav .wrap { min-height: calc(var(--bar) - 1px); padding: 0 14px; gap: 16px; }
+.nav-sig, .nav-contact { display: none; }
+.nav--case .nav-sig { display: block; font-size: 17px; }
+.nav--case .nav-links { flex: 0 1 auto; gap: 20px; }
+.nav-links { flex: 1; justify-content: space-between; gap: 6px; }
+.nav-link { padding: 12px 3px; font-size: clamp(12.5px, 3.85vw, 17px); letter-spacing: .01em; background-position-y: calc(100% - 9px); }
+.nav-link.active { background-position-y: calc(100% - 9px); }
+
+/* ── Hero ────────────────────────────────────────────────── */
+.hero { padding: 20px 0 60px; }
+.hero .cols { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+.hero .cols > div { display: contents; }        /* lets the clock sit between the buttons and the notes */
+.guide { display: none; }
+.name { display: flex; flex-direction: column; margin-bottom: 18px; }
+.name-note { position: static; order: -1; margin-bottom: 14px; font-size: clamp(13.5px, 4.1vw, 17px); }
+.name-note svg { display: none; }
+.name h1 {
+  width: min-content; white-space: normal;      /* breaks after "Skyler" */
+  font-size: min(26.4vw, 128px); line-height: .84; margin: -.05em 0;
+  -webkit-text-stroke-width: 1.5px;
+}
+.name-dim { position: static; margin-top: 12px; }
+.thesis { max-width: none; margin-bottom: 18px; font-size: clamp(1.05rem, 4.7vw, 1.3rem); line-height: 1.45; }
+.hero-links { display: flex; gap: 10px; }
+.hero-links a {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 46px; border: 1.3px solid var(--ink); background: var(--paper);
+  font-size: clamp(14px, 4vw, 16px); letter-spacing: .02em; text-decoration: none;
+}
+.hero-links a:active, .btn:active, .contact-mail:active { background: var(--ink); color: var(--paper); }
+.ga { order: 1; width: 100%; margin: 30px 0 22px; }
+.ga svg { height: min(88vw, 370px); }
+.notes { order: 2; }
+.notes li { padding-left: 26px; }
+
+/* ── Experience ──────────────────────────────────────────── */
+.tl-head { grid-template-columns: 46px minmax(0, 1fr) 22px; gap: 0 18px; padding: 12px 0; -webkit-tap-highlight-color: transparent; }
+.tl-logo { width: 46px; height: 46px; grid-row: 1 / 4; }
+.tl-logo::after { width: 12px; }
+.tl-role { font-size: 17.5px; }
+.tl-org { line-height: 1.45; }
+.tl-when { grid-column: 2; grid-row: 3; font-size: 14px; }
+.tl-chev { grid-column: 3; grid-row: 1 / 4; }
+.tl-body { padding: 0 0 14px 64px; }
+
+/* ── Projects ────────────────────────────────────────────────
+   One sheet each: title, drawing, words, then the links along the
+   bottom where a thumb is. .is-stack (script.js) pins them so that
+   each one slides up over the last. If a sheet would not fit the
+   screen, .is-flow leaves them as a plain list instead. */
+.projects-stage { counter-reset: sheet; }
+.project {
+  display: flex; flex-direction: column; margin-bottom: 18px; counter-increment: sheet;
+  background: var(--paper) url("img/paper.webp") 0 0 / 1024px;
+}
+.project-head { display: contents; }
+.project-tab-h { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 16px 6px; }
+.project-tab-h::after { content: counter(sheet); flex: none; font: 14px var(--letter); color: var(--ink-3); }
+.project-tab { width: auto; padding: 0; font-size: clamp(16px, 4.7vw, 21px); }
+.project-panel { order: 1; flex: 1; display: flex; }
+.project-panel-in { flex: 1; grid-template: minmax(var(--view-h), 1fr) auto / minmax(0, 1fr); gap: 8px; padding: 0 16px 12px; }
+.view, .project .reel { position: relative; align-self: stretch; min-height: var(--view-h); }    /* takes up any slack in a short sheet */
+.view svg { position: absolute; inset: 0; height: 100%; }
+.view svg svg { position: static; }
+.project-panel p { font-size: 15px; line-height: 1.45; }
+.tags { margin-top: 7px; font-size: 14px; line-height: 1.4; color: var(--ink-3); }
+.project-links { order: 2; margin-top: auto; padding: 0; gap: 0; border-top: 1px solid var(--rule); }
+.project-links a { flex: 1; padding: 11px 4px; text-align: center; text-decoration: none; }
+.project-links a + a { border-left: 1px solid var(--rule); }
+.project-links a:active { background: var(--ink); color: var(--paper); }
+
+.is-stack { --top: calc(var(--bar) + 7px); }
+.is-stack .projects-stage { counter-reset: sheet total var(--n); }
+.is-stack .project {
+  position: sticky; top: calc(var(--top) + var(--i) * 2.5px);   /* a sliver of every earlier sheet stays showing */
+  min-height: var(--card-h, 0); scroll-margin-top: var(--top);
+  box-shadow: 0 -9px 14px -9px rgba(4, 14, 26, .8);
+}
+.is-stack .project:last-child { margin-bottom: 0; }
+.is-stack .project-tab-h::after { content: counter(sheet) " of " counter(total); }
+
+/* Every drawing is drawn in, left to right, as its sheet arrives. */
+.is-stack :is(.view, .reel) { clip-path: inset(0 100% 0 0); transition: clip-path 1s var(--ease) .1s; }
+.is-stack .is-seen :is(.view, .reel) { clip-path: inset(0 -2% 0 0); }
+
+/* ── Awards: two to a row, the words centered under each seal ─ */
+.plates { justify-content: center; gap: 26px 14px; }
+.plate-item { width: calc(50% - 7px); max-width: 220px; }
+.plate { display: block; aspect-ratio: auto; }
+.plate svg { inset: 0 0 auto; width: 128px; height: 128px; margin: 0 auto; }
+.plate h3 { font-size: clamp(14px, 4vw, 16px); }
+.plate b { display: grid; place-content: center; width: 84px; height: 128px; margin: 0 auto 8px; font-size: 21px; line-height: 1.05; }
+.plate-note { margin-top: 5px; font-size: 15px; }
+
+/* ── Photos: the same two rows, sized for one screen. Swipe them, or use
+   the arrows. (Without script.js, a strip to swipe.) ─────────────────── */
+.wheel {
+  --shot-h: clamp(120px, min((100svh - 282px) / 2, 62vw), 300px);
+  margin: 0 calc(var(--pad) * -1);
+}
+.wheel-btn { width: 48px; height: 48px; }
+.gallery.is-wheel { gap: 13px; padding: 18px 0; }
+.is-wheel figcaption { margin: 6px -8px 0; font-size: 13.5px; line-height: 1.2; }
+.gallery {
+  display: flex; gap: 22px;
+  margin: 0 calc(var(--pad) * -1); padding: 11px var(--pad) 4px;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding: var(--pad); scrollbar-width: none;
+}
+.gallery::-webkit-scrollbar { display: none; }
+.gallery figure { flex: 0 0 min(74vw, 330px); scroll-snap-align: start; }
+.gallery .is-wide { flex-basis: min(88vw, 440px); }
+.gallery figcaption { margin-top: 10px; font-size: 15px; }
+
+/* ── Contact and title block ──────────────────────────────── */
+.contact-mail { height: 68px; font-size: 18px; }
+.contact-profiles { margin-top: 12px; }
+.profile { font-size: 17px; }
+.site-footer { padding: 0; }                     /* case studies; the homepage ends on Connect */
+.title-block { width: 100%; margin: 0; border-width: 1.5px 0 0; }
+.title-block > div { padding-left: var(--pad); }
+.title-block > div:nth-child(3), .title-block > div:nth-child(4) { padding-left: 12px; }
+.title-block .tb-wide, .title-block > :last-child { grid-column: 1 / -1; }
+.title-block .tb-title dd { font-size: 23px; }
+.title-block dd { font-size: 16px; }
+
+/* ── Case study pages ─────────────────────────────────────── */
+.case { padding: 10px 0 50px; }
+.case-back { margin-bottom: 14px; }
+.case h1 { font-size: clamp(2.6rem, 14vw, 4.4rem); }
+.case-shot { padding: 12px; margin: 24px 0 28px; }
+.case-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.case-grid--long .case-meta { position: static; order: -1; }        /* the facts before a long read, not after it */
+.case-body h2 { margin-top: 36px; font-size: 24px; }
+.case-body pre { font-size: 13px; padding: 12px; }
+.case-body table { font-size: 15px; }
+.case-body :is(th, td) { padding: 7px 8px; }
+.btn { flex: 1 1 100%; justify-content: center; }
+
+/* ── Doodles ─────────────────────────────────────────────────
+   Placed by hand in index.html: --x from the right, --y from the
+   top of the heading or section they belong to. */
+.scatter { display: none; }
+.dd--phone { display: block; }
+.name .dd--phone { top: var(--y); }
+@media (max-width: 380px) { .notes .dd--phone { right: -50px; } }   /* clear of the clock's caption */
+
+/* ── Reels ───────────────────────────────────────────────────
+   In place there is only room for the picture: tap it to play or
+   pause. The rest of the controls are in the bigger view. */
+.reel > .reel-track, .reel-box { width: min(100%, var(--view-h) * 16 / 9); }
+.project .reel { display: grid; align-items: center; }
+.reel--case { --view-h: 60svh; margin: 24px 0 28px; }
+.reel-box:not(:modal) .reel-bar { position: absolute; right: 7px; top: 7px; z-index: 1; height: auto; margin: 0; }
+.reel-box:not(:modal) .reel-bar > :not(.reel-size) { display: none; }
+.reel-box:not(:modal) .reel-size { width: 40px; height: 40px; margin: 0; border: 1.5px solid var(--ink); background: var(--paper); }
+.reel-go { width: 40px; height: 40px; }
+.reel .reel-box:modal { --gap: 5px; padding: 8px 8px 0; }
+@media (orientation: landscape) { .reel .reel-box:modal { --gap: 14px; } }
+
+/* ── The roll ────────────────────────────────────────────────
+   After the first unroll, roll.js moves its canvas in here. Sticky,
+   not fixed: the browser keeps it on the bottom edge by itself. */
+.roll-dock { position: sticky; bottom: 0; z-index: 4; height: 30px; margin-top: -30px; pointer-events: none; }
+.roll-dock .roll { position: absolute; z-index: auto; }
+
+/* Sideways there is width to spare and no height, so sheets go two-up. */
+@media (min-width: 600px) {
+  :root { --view-h: clamp(110px, calc(100svh - 190px), 210px); }
+  .wrap { max-width: 760px; }
+  .name h1 { white-space: nowrap; font-size: min(12vw, 84px); }
+  .thesis { max-width: 30em; }
+  .ga svg { height: min(370px, calc(100svh - 90px)); }
+  .project-panel-in { grid-template: minmax(var(--view-h), auto) / minmax(0, 6fr) minmax(0, 7fr); gap: 22px; }
+}
+/* Older iPhones: no svh before iOS 15.4, no clip before 16. */
+@supports not (height: 100svh) { :root { --view-h: 150px; } .wheel { --shot-h: min(46vw, 200px); } }
+@supports not (overflow: clip) { body { overflow-x: hidden; } }

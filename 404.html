@@ -6,7 +6,7 @@
   <title>Page not found — Skyler Xiao</title>
   <meta name="description" content="That page doesn't exist.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#FBFBF9">
+  <meta name="theme-color" content="#17395d">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -14,37 +14,29 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Short+Stack&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/phone.css" media="(max-width: 720px), (max-height: 500px) and (pointer: coarse)">
   <style>
-    .notfound {
-      min-height: 100vh;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center; padding: var(--s-8) var(--pad);
-    }
-    /* Two classes so this wins over the `.notfound p` colour rule below. */
-    .notfound .notfound-code {
-      font-family: var(--mono); font-size: 13px;
-      letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--trace); margin: 0 0 var(--s-4);
-    }
-    .notfound h1 {
-      font-family: var(--display); font-weight: 800;
-      font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -0.03em;
-      line-height: 1.1; margin: 0 0 var(--s-3);
-    }
-    .notfound p {
-      color: var(--ink-2); margin: 0 0 var(--s-6); max-width: 38ch;
-    }
+    .notfound { position: relative; display: grid; align-content: center; min-height: calc(100vh - 84px); padding: 60px var(--pad); }
+    .notfound .dd { display: block; position: static; margin: 0 0 26px; }
+    .notfound h1 { max-width: 14em; font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 400; line-height: 1.2; }
+    .notfound p { max-width: 38ch; margin: 14px 0 30px; color: var(--ink-2); }
+    .notfound .notfound-code { margin: 0 0 8px; }
+    .notfound .btn { justify-self: start; }
   </style>
 </head>
 <body>
+<div class="sheet">
+  <div class="border" aria-hidden="true"></div>
   <main class="notfound">
-    <p class="notfound-code">Error 404</p>
-    <h1>This page doesn't exist.</h1>
+    <div class="dd" aria-hidden="true" data-doodle="tornado" style="--s:230px; --r:-4deg; --o:.9"></div>
+    <p class="notfound-code lettered">Error 404</p>
+    <h1 class="lettered">This page doesn't exist.</h1>
     <p>It may have been moved, or the link that brought you here may be wrong.</p>
     <a class="btn btn--primary" href="/">Back home</a>
   </main>
+</div>
+<script src="/drawings.js"></script>
 </body>
 </html>

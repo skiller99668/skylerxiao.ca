@@ -1,9 +1,3 @@
-/* Disarm the reveal failsafe in index.html — this file loaded, so the
-   scroll-triggered animations below will run. Must stay the first
-   statement: if it never executes, the page falls back to showing
-   everything, which is the safe direction but loses the animation. */
-clearTimeout(window.revealFailsafe);
-
 /* ============================================================
    Nav — active link tracking
 
@@ -29,7 +23,7 @@ clearTimeout(window.revealFailsafe);
 
   if (!('IntersectionObserver' in window)) return;
 
-  /* Track which sections are on screen and light up the topmost one.
+  /* Track which sections are on screen and light up the lowest one.
      A Set keeps this correct when several are visible at once — the
      old approach read offsetTop for every section on every frame. */
   var onScreen = new Set();
@@ -40,14 +34,14 @@ clearTimeout(window.revealFailsafe);
       else onScreen.delete(entry.target);
     });
 
-    var topmost = null;
+    var latest = null;
     onScreen.forEach(function (section) {
-      if (!topmost || section.offsetTop < topmost.offsetTop) topmost = section;
+      if (!latest || section.offsetTop > latest.offsetTop) latest = section;
     });
-    if (topmost) setActive(topmost.id);
+    setActive(latest && latest.id);   // none lit while the hero is up
   }, {
     // Only count a section once it reaches the upper part of the viewport.
-    rootMargin: '-74px 0px -55% 0px',
+    rootMargin: '-74px 0px -64% 0px',
     threshold: 0
   });
 
@@ -141,241 +135,239 @@ clearTimeout(window.revealFailsafe);
 })();
 
 /* ============================================================
-   Margin doodles — scroll-driven spin
+   Reels — a video, or a video and some photos, where a drawing
+   would otherwise go
 
-   Publishes scroll position as one custom property, plus a class
-   for "the page is moving right now", and lets CSS decide what
-   each doodle does with them. Adding or retuning a doodle is a
-   stylesheet change and never a change here.
+   <div class="reel" aria-label="…"><div class="reel-track">
+     <video src poster data-length="1:38" preload="none" playsinline controls>
+     <img src alt data-note="…">
+     <a href="https://youtu.be/…" data-youtube="ID"><img></a>
+   </div></div>
 
-   The class is what keeps the doodles still at rest: they boil
-   only while they spin, so nothing twitches in the corner of the
-   eye while someone is reading.
+   It plays where it is. The arrows slide between the parts, and the
+   corner button makes it bigger; clicking off it puts it back.
 
-   One property write per frame for the whole set, on a rAF-gated
-   passive listener: nothing here reads layout, so it can't force
-   a synchronous reflow while scrolling.
+   The box is a <dialog> that is also visible when closed. Opening
+   one lifts it above the page without moving it in the document,
+   so a video that is playing carries on, in both directions.
+
+   With no JavaScript it is a strip that scrolls sideways, with the
+   browser's own controls, and the YouTube one is a plain link.
    ============================================================ */
-(function initDoodleSpin() {
-  // Every container, not just the first: the margin set and the hero set are
-  // separate elements, and each needs its own --scroll and spinning class.
-  var groups = document.querySelectorAll('.doodles');
-  if (!groups.length) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+(function initReels() {
+  if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ICON = {
+    play: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+    pause: '<path d="M8.5 5v14M15.5 5v14" stroke-width="3"/>',
+    prev: '<path d="M14.5 5.5 8 12l6.5 6.5"/>', next: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+    sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    muted: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5l5 5M20.5 9.5l-5 5"/>',
+    grow: '<path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5 13.5 10.5M4.5 19.5l6-6"/>',
+    shrink: '<path d="M19.5 10H14V4.5M4.5 14H10v5.5M14 10l5.5-5.5M10 14l-5.5 5.5"/>'
+  };
+  var pausers = [];
 
-  var frame = null;
-  var settle = null;
-
-  function update() {
-    frame = null;
-    var y = String(window.scrollY || window.pageYOffset || 0);
-    groups.forEach(function (g) { g.style.setProperty('--scroll', y); });
+  function make(tag, name, parent) {
+    var el = document.createElement(tag);
+    el.className = name;
+    if (parent) parent.appendChild(el);
+    return el;
   }
-
-  window.addEventListener('scroll', function () {
-    if (!frame) frame = window.requestAnimationFrame(update);
-
-    // Held open by every scroll event and only closes once they stop, so a
-    // continuous scroll never flickers the class off between two frames.
-    groups.forEach(function (g) { g.classList.add('spinning'); });
-    window.clearTimeout(settle);
-    settle = window.setTimeout(function () {
-      groups.forEach(function (g) { g.classList.remove('spinning'); });
-    }, 180);
-  }, { passive: true });
-
-  update();   // reloading part-way down the page should not unwind them
-})();
-
-/* ============================================================
-   Nav strip — say that it scrolls
-
-   The links overflow on a phone and the strip has always scrolled,
-   but silently: the last one or two sit past the right edge with
-   nothing to suggest they exist. These two classes drive a fade on
-   the tail, and only when there is genuinely something hidden —
-   which is why it is measured here rather than assumed from a
-   breakpoint. Purely a hint; the strip scrolls either way.
-   ============================================================ */
-(function initNavHint() {
-  var strip = document.querySelector('.nav-links');
-  if (!strip) return;
-
-  function sync() {
-    var over = strip.scrollWidth - strip.clientWidth;
-    strip.classList.toggle('can-scroll', over > 4);
-    strip.classList.toggle('at-end', strip.scrollLeft >= over - 4);
+  function face(b, icon, label) {
+    if (b.getAttribute('data-icon') === icon) return;
+    b.setAttribute('data-icon', icon);
+    b.setAttribute('aria-label', label);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[icon] + '</svg>';
   }
-
-  strip.addEventListener('scroll', sync, { passive: true });
-  window.addEventListener('resize', sync, { passive: true });
-  sync();
-})();
-
-/* ============================================================
-   The quadrille — rule it on, line by line
-
-   Builds a throwaway overlay of real rules over the page and
-   scales each one out from its start, staggered per axis so the
-   ruling spreads from the top-left. The CSS ruling underneath is
-   held at opacity 0 until this finishes, then swapped in and the
-   overlay dropped — the two are pixel-identical, so the handover
-   is invisible.
-
-   Speed is fixed and duration derived from length, so every rule
-   travels at the same rate. Delay is capped: on a very long page
-   the rules past the cap all start together, which nobody sees
-   because they are thousands of pixels below the fold.
-   ============================================================ */
-(function initGridDraw() {
-  var root = document.documentElement;
-  function finish() { root.classList.add('grid-done'); }
-
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return finish();
+  function button(name, icon, label, parent, act) {
+    var b = make('button', 'reel-btn ' + name, parent);
+    b.type = 'button';
+    face(b, icon, label);
+    b.addEventListener('click', act);
+    return b;
   }
+  function clock(s) { return Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2); }
 
-  var body = document.body;
-  var pw = body.scrollWidth;
-  var ph = body.scrollHeight;
-  var vw = root.clientWidth || pw;
-  var vh = window.innerHeight || 800;
+  [].forEach.call(document.querySelectorAll('.reel'), function (reel) {
+    var track = reel.querySelector('.reel-track');
+    var video = track.querySelector('video'), tube = track.querySelector('[data-youtube]'), frame = null;
+    var at = 0, width = 0, watch = 0;
 
-  var CELL = 24;
-  var SPEED = 2400;      // px per second, the pen's pace
-  var SPREAD = 2200;     // ms across one screen of stagger
-  var CAP = 3000;        // ms, furthest a rule may be delayed
+    var box = make('dialog', 'reel-box'), stage = make('div', 'reel-stage', box), bar = make('div', 'reel-bar', box);
+    box.setAttribute('aria-label', reel.getAttribute('aria-label') || '');
+    box.setAttribute('role', 'group');
 
-  // A page long enough to need thousands of rules is not worth animating.
-  if (!pw || !ph || (pw / CELL) * (ph / CELL) > 4e6) return finish();
-
-  var wrap = document.createElement('div');
-  wrap.className = 'grid-draw';
-  wrap.setAttribute('aria-hidden', 'true');
-  var frag = document.createDocumentFragment();
-  var last = 0;
-
-  function rule(cls, css, progress, len) {
-    var at = Math.min(progress * SPREAD, CAP);
-    var dur = Math.max(200, (len / SPEED) * 1000);
-    var el = document.createElement('b');
-    el.className = cls;
-    el.style.cssText = css + ';--at:' + Math.round(at) + 'ms;--len:' + Math.round(dur) + 'ms';
-    if (at + dur > last) last = at + dur;
-    frag.appendChild(el);
-  }
-
-  for (var x = 0; x <= pw; x += CELL) {
-    rule('v', 'left:' + x + 'px;top:0;height:' + ph + 'px', x / vw, ph);
-  }
-  for (var y = 0; y <= ph; y += CELL) {
-    rule('h', 'top:' + y + 'px;left:0;width:' + pw + 'px', y / vh, pw);
-  }
-
-  wrap.appendChild(frag);
-  body.appendChild(wrap);
-
-  // Two frames: the zero-scale start has to be committed before the end
-  // value lands, or there is nothing to transition from.
-  window.requestAnimationFrame(function () {
-    window.requestAnimationFrame(function () {
-      wrap.classList.add('on');
-      window.setTimeout(function () {
-        // Both in the same tick, deliberately. Handing the swap to a rAF
-        // leaves the overlay in the document if that frame never comes, and
-        // the two layers are pixel-identical anyway, so there is nothing to
-        // stage — they land together and the handover is invisible.
-        finish();
-        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-      }, last + 150);
+    /* Each part gets a slide to itself, with room for a play button on top. */
+    var slides = [].map.call(track.children, function (part) {
+      var slide = make('div', 'reel-slide');
+      track.replaceChild(slide, part);
+      slide.appendChild(part);
+      return slide;
     });
+    reel.appendChild(box);
+    stage.appendChild(track);
+
+    /* ── Getting about ── */
+    function big() { return box.matches(':modal'); }
+    function go(i) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: i * track.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+      show(i);
+    }
+    function show(i) {
+      var had = document.activeElement;
+      at = i;
+      slides.forEach(function (s, n) { s.inert = n !== at; });
+      prev.hidden = at === 0;
+      next.hidden = at === slides.length - 1;
+      if (had === prev && prev.hidden) next.focus();
+      if (had === next && next.hidden) prev.focus();
+      if (video && !slides[at].contains(video)) video.pause();
+      bar.classList.toggle('has-video', !!video && slides[at].contains(video));
+      note.textContent = slides[at].firstElementChild.getAttribute('data-note') || '';
+    }
+    var prev = button('reel-go reel-prev', 'prev', 'Previous', stage, function () { go(at - 1); });
+    var next = button('reel-go reel-next', 'next', 'Next', stage, function () { go(at + 1); });
+
+    /* ── Playing ── */
+    var play, seek, time, sound;
+    function toggle() { if (video.paused) video.play(); else video.pause(); }
+    function pause() {
+      if (video) video.pause();
+      if (frame) frame.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+    }
+    /* Stops once it can no longer be seen: scrolled away, its project closed,
+       or, on a phone, the next sheet slid over it. */
+    function lookOut() {
+      if (big()) return;
+      var r = stage.getBoundingClientRect(), seen = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!seen || !reel.contains(seen)) pause();
+    }
+    function started() {
+      pausers.forEach(function (stop) { if (stop !== pause) stop(); });
+      if (!watch) watch = setInterval(lookOut, 400);
+    }
+    pausers.push(pause);
+
+    if (video) {
+      video.removeAttribute('controls');
+      var over = button('reel-over', 'play', 'Play the video', video.parentNode, toggle);
+      play = button('reel-play', 'play', 'Play', bar, toggle);
+      seek = make('input', 'reel-seek', bar);
+      seek.type = 'range'; seek.min = 0; seek.max = 1000; seek.value = 0; seek.disabled = true;
+      seek.setAttribute('aria-label', 'Place in the video');
+      time = make('span', 'reel-time', bar);
+      sound = button('reel-sound', 'sound', 'Mute', bar, function () { video.muted = !video.muted; });
+
+      var tell = function () {
+        var d = video.duration || 0, k = d ? video.currentTime / d : 0;
+        time.textContent = clock(video.currentTime) + ' / ' + (d ? clock(d) : video.getAttribute('data-length') || '');
+        seek.value = Math.round(k * 1000);
+        seek.style.setProperty('--k', k * 100 + '%');
+        seek.setAttribute('aria-valuetext', time.textContent);
+      };
+      var state = function () {
+        var on = !video.paused;
+        face(play, on ? 'pause' : 'play', on ? 'Pause' : 'Play');
+        over.hidden = on;
+        if (on) started(); else { clearInterval(watch); watch = 0; }
+      };
+      video.addEventListener('click', toggle);
+      video.addEventListener('play', state);
+      video.addEventListener('pause', state);
+      video.addEventListener('timeupdate', tell);
+      video.addEventListener('loadedmetadata', function () { seek.disabled = false; tell(); });
+      video.addEventListener('volumechange', function () { face(sound, video.muted ? 'muted' : 'sound', video.muted ? 'Unmute' : 'Mute'); });
+      seek.addEventListener('input', function () { video.currentTime = seek.value / 1000 * video.duration; tell(); });
+      tell();
+    }
+    if (tube) {
+      /* Nothing loads from YouTube but the still until someone presses play. */
+      var mark = make('span', 'reel-btn reel-over', tube);
+      mark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON.play + '</svg>';
+      tube.addEventListener('click', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        frame = document.createElement('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + tube.getAttribute('data-youtube') + '?autoplay=1&rel=0&fs=0&playsinline=1&enablejsapi=1';
+        frame.title = tube.getAttribute('aria-label') || 'Video';
+        frame.allow = 'autoplay; encrypted-media';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.setAttribute('data-note', tube.getAttribute('data-note') || '');
+        tube.parentNode.replaceChild(frame, tube);
+        started();
+      });
+    }
+
+    /* ── Bigger, and back ── */
+    var note = make('span', 'reel-note', bar);
+    var size = button('reel-size', 'grow', 'Make it bigger', bar, function () { if (big()) box.close(); else grow(); });
+    function grow() {
+      reel.style.height = reel.offsetHeight + 'px';      // hold its place in the page
+      box.setAttribute('role', 'dialog');
+      box.showModal();
+      face(size, 'shrink', 'Make it smaller');
+    }
+    box.addEventListener('close', function () {
+      reel.style.height = '';
+      box.setAttribute('role', 'group');
+      face(size, 'grow', 'Make it bigger');
+    });
+    [].forEach.call(track.querySelectorAll('.reel-slide > img'), function (img) {
+      img.addEventListener('click', function () { if (!big()) grow(); });
+    });
+
+    /* Anywhere that isn't the picture or a control closes it. Where the press
+       began counts too, or dragging off the end of the slider would. */
+    var from = true;
+    function off(e) {      // the path, not the target: a button may have changed its icon since the press
+      return !e.composedPath().some(function (el) { return el.matches && el.matches('.reel-stage, .reel-btn, .reel-seek'); });
+    }
+    box.addEventListener('pointerdown', function (e) { from = off(e); });
+    box.addEventListener('click', function (e) { if (big() && from && off(e)) box.close(); });
+
+    box.addEventListener('keydown', function (e) {
+      if (e.target === seek || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault();
+      go(at + (e.key === 'ArrowLeft' ? -1 : 1));
+    });
+
+    /* A swipe moves the strip by itself; this only notices where it got to.
+       When the box changes size, it goes back to the same slide. */
+    track.addEventListener('scroll', function () {
+      if (track.clientWidth !== width) return;
+      var i = Math.round(track.scrollLeft / width);
+      if (i !== at && Math.abs(track.scrollLeft - i * width) < 2) show(i);
+    }, { passive: true });
+    function settle() { width = track.clientWidth; track.scrollTo({ left: at * width, behavior: 'instant' }); }
+    if (window.ResizeObserver) new ResizeObserver(settle).observe(track);
+    show(0);
+    settle();
   });
 })();
 
 /* ============================================================
-   Highlighter — draw the swipes on
+   Projects — scrolling opens them, one after another
 
-   Every brush swipe (text highlights and the few doodles that
-   carry one) starts clipped to nothing; adding .drawn wipes it
-   open. Done here rather than with a CSS animation so a swipe
-   is drawn when it is actually looked at, and so a screenful
-   arrives in sequence rather than all at once.
+   Three ways to do that, because a phone is not a small desktop:
 
-   Enhancement only: the CSS leaves swipes fully painted unless
-   .js is set, so a failure here costs highlights, never text.
-   ============================================================ */
-(function initDrawIn() {
-  /* .doodle--lit, not the .hl inside it. Clipping an SVG element to zero
-     width collapses its client rect to zero area, and a zero-area target
-     never satisfies a threshold — observing the swipe itself deadlocks and
-     the colour never appears at all. The wrapper has a real box. */
-  // Project titles are excluded: their highlighter is driven by which
-  // project is open (see the projects block above), and two owners of the
-  // same clip-path would fight over it.
-  var swipes = [].slice.call(
-    document.querySelectorAll('.mark, .brush-mark, .doodle--lit')
-  ).filter(function (el) { return !el.closest('.project'); });
-  if (!swipes.length) return;
+   .is-live  (wide windows) The list holds still while you scroll
+             and the open project moves down it. Clicking a title
+             jumps the page to that project's turn, so the scroll
+             position and the open panel can never disagree.
 
-  function draw(el) {
-    el.classList.add('drawn');
-  }
-  function drawAll() {
-    swipes.forEach(draw);
-  }
+   .is-stack (phones) Each project is a sheet the size of the
+             screen, and each slides up over the last. The pinning is
+             all CSS; this only makes the sheets one height, so none
+             pokes out from under the next.
 
-  if (!('IntersectionObserver' in window)) return drawAll();
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return drawAll();
-  }
+   .is-flow  (tablets, and windows too short for either) Nothing
+             is pinned. The projects run down the page as cards,
+             and each is drawn in as you reach it.
 
-  // Staggered per batch, so what lands together draws in sequence. The
-  // counter resets once a screenful has been handed out, or a swipe far
-  // down the page would inherit a delay measured in whole seconds.
-  var step = 0, reset = null;
-
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      entry.target.style.setProperty('--draw-delay', (step * 0.11).toFixed(2) + 's');
-      draw(entry.target);
-      observer.unobserve(entry.target);
-      step++;
-    });
-    window.clearTimeout(reset);
-    reset = window.setTimeout(function () { step = 0; }, 300);
-  }, { threshold: 0, rootMargin: '0px 0px -24px 0px' });
-
-  swipes.forEach(function (el) { observer.observe(el); });
-
-  /* Safety net. The failure this guards against is not cosmetic: an
-     undrawn swipe is an invisible one, so anything already on screen that
-     the observer has not reported by now gets drawn regardless. Below-fold
-     swipes are left alone so they still arrive as you reach them. */
-  window.setTimeout(function () {
-    swipes.forEach(function (el) {
-      if (el.classList.contains('drawn')) return;
-      var r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0) {
-        draw(el);
-        observer.unobserve(el);
-      }
-    });
-  }, 1500);
-})();
-
-/* ============================================================
-   Projects — scroll drives which one is open
-
-   The tabs hang off the section trace and one panel is open at a
-   time. Scrolling through the section moves the focus down them;
-   clicking a tab jumps the page to that project's slot, so the
-   scroll position and the open panel can never disagree.
-
-   Enhancement only, and it opts *in*. Until .is-live is set the
-   CSS leaves every panel open, so no-JS, a short window, reduced
-   motion and phones all get the whole section as plain content.
-   Nothing here is required to read a project.
+   Enhancement only, and it opts *in*. Without either class every
+   project is simply open, in order.
    ============================================================ */
 (function initProjects() {
   var scroll = document.querySelector('.projects-scroll');
@@ -383,172 +375,400 @@ clearTimeout(window.revealFailsafe);
 
   var stage = scroll.querySelector('.projects-stage');
   var items = [].slice.call(scroll.querySelectorAll('.project'));
-  var counter = scroll.querySelector('.projects-count');
   if (items.length < 2) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var reduce = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  var STICK = 76;        // stage offset below the sticky nav (~54px tall)
+  var phone = window.phoneView || { matches: false };   // set by drawings.js
+  var STICK = 72;        // clear of the sticky nav
   var SLOT = 0.45;       // screens of scroll per project
-  var ROOM = 32;         // breathing space below the stage before it is cramped
+  var ROOM = 10;         // least space left under the list
   var live = false;
   var index = -1;
   var frame = null;
-  var top = STICK;       // where the stage actually sticks; set by sync()
+  var top = STICK;       // where the list actually sticks; set by sync()
 
-  /* Only fits() needs a size, and the panel's inner block reports its natural
-     height whatever the outer grid track is doing — so nothing has to be
-     unclamped, measured and put back. */
-  function tallestPanel() {
-    return items.reduce(function (max, item) {
-      var inner = item.querySelector('.project-panel-in');
-      return Math.max(max, inner ? inner.scrollHeight : 0);
-    }, 0);
-  }
+  function tab(item) { return item.querySelector('.project-tab'); }
+  function inner(item) { return item.querySelector('.project-panel-in'); }
 
-  /* The stage as it stands with the tallest panel open, whichever one is
-     open now. Subtracting every panel rather than just the open one keeps
-     this right mid-transition, when one is closing as the next opens. */
+  /* The height of the live list with its tallest panel open, whichever one is
+     open now. Transitions are off while it looks, or it would catch rows and
+     panels halfway through changing size. */
   function tallestStage() {
-    return items.reduce(function (h, item) {
-      return h - item.querySelector('.project-panel').offsetHeight;
-    }, stage.offsetHeight) + tallestPanel();
-  }
-
-  /* Live mode needs the stage to fit the window with the tallest panel open.
-     On a short window it would be cropped, so the section stays a plain list
-     instead — better to show everything than to hide it behind a viewport
-     that cannot display it. */
-  function fits() {
-    if (reduce) return false;
-
-    /* Below 901px the stage shows the focused project on its own — nine tap
-       targets at a usable size plus a readable panel is about 400px of tabs
-       before any content, which no phone has to spare. So the budget there is
-       one tab, not all of them.
-
-       It has to be computed rather than measured, because the CSS that hides
-       the others only applies once .is-live is set, and .is-live is what this
-       decides. Measuring the live rule's effect before applying it would
-       deadlock: every tab is visible, the sum never fits, so it never goes
-       live, so the tabs are never hidden. */
-    var one = items[0].querySelector('.project-tab').offsetHeight;
-    if (window.innerWidth < 901) {
-      return window.innerHeight > STICK + one + tallestPanel() + ROOM;
-    }
-
-    var tabs = items.reduce(function (sum, item) {
-      return sum + item.querySelector('.project-tab').offsetHeight;
-    }, 0);
-    return window.innerHeight > STICK + tabs + tallestPanel() + ROOM;
-  }
-
-  // Every panel open, nothing selected. Called whenever live mode is off, not
-  // only when it switches off — the markup ships with the first project open
-  // so the section still reads correctly without JS, and that has to be
-  // cleared here or the first tab keeps its selected styling over a list
-  // where everything is already expanded.
-  function relax() {
-    index = -1;
-    items.forEach(function (item) {
-      item.classList.remove('is-open');
-      item.querySelector('.project-tab').setAttribute('aria-expanded', 'true');
+    var tallest = items.reduce(function (a, b) {
+      return inner(b).scrollHeight > inner(a).scrollHeight ? b : a;
     });
-    scroll.style.removeProperty('--scroll-room');
+    items.forEach(function (item) { item.classList.toggle('is-open', item === tallest); });
+    var height = stage.offsetHeight;
+    items.forEach(function (item, i) { item.classList.toggle('is-open', i === index); });
+    return height;
   }
 
-  /* Distance from the top of the document to the scroll block.
+  /* The window, less the nav and the roll lying along the bottom (roll.js
+     publishes its size as --roll). */
+  function rollHeight() {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--roll')) || 0;
+  }
+  function room() {
+    return window.innerHeight - STICK - rollHeight() - ROOM;
+  }
 
-     Deliberately not offsetTop: that is measured against the nearest
-     positioned ancestor, and .section > .wrap is position:relative, so
-     offsetTop returns a few hundred pixels inside the wrap rather than the
-     page offset — which aimed the whole mapping at the wrong part of the
-     document. A rect read is also self-correcting when anything above
-     changes height. */
+  /* Distance from the top of the document to the scroll block. A rect read
+     rather than offsetTop, which is measured from the nearest positioned
+     ancestor and would aim this at the wrong part of the page. */
   function blockTop() {
     return scroll.getBoundingClientRect().top + window.scrollY;
   }
-
-  /* Scroll position that puts the stage halfway through project i's slot.
-     Slots count from the moment the stage sticks, which is when the block's
-     top has risen to `top`, not to the window edge. */
   function slotTop(i) {
     return blockTop() - top + (i + 0.5) * window.innerHeight * SLOT;
   }
 
   function open(next, viaClick) {
     next = Math.max(0, Math.min(items.length - 1, next));
-    if (next === index) return;
-    index = next;
-    items.forEach(function (item, i) {
-      var on = i === index;
-      item.classList.toggle('is-open', on);
-      item.querySelector('.project-tab').setAttribute('aria-expanded', String(on));
-    });
-    // On mobile the others are hidden, so this is the only thing saying how
-    // far through the list you are. Harmless on desktop, where it isn't shown.
-    if (counter) counter.textContent = (index + 1) + ' / ' + items.length;
-    if (viaClick) {
-      window.scrollTo({ top: slotTop(index), behavior: reduce ? 'auto' : 'smooth' });
+    if (next !== index) {
+      index = next;
+      items.forEach(function (item, i) {
+        item.classList.toggle('is-open', i === index);
+        tab(item).setAttribute('aria-expanded', String(i === index));
+      });
     }
+    if (viaClick) window.scrollTo({ top: slotTop(index), behavior: 'smooth' });
   }
 
   function onScroll() {
     frame = null;
     if (!live) return;
-    // How far the page has scrolled since the stage stuck. floor, not round:
-    // each project owns one whole slot, so the first and last get the same
-    // turn as the rest instead of a half and a slot and a half.
+    // floor, not round: each project owns one whole slot, so the first and
+    // last get the same turn as the rest.
     var into = top - scroll.getBoundingClientRect().top;
     open(Math.floor(into / (window.innerHeight * SLOT)));
   }
 
-  function sync() {
-    live = fits();
-    scroll.classList.toggle('is-live', live);
+  /* Cards: every panel open, nothing selected. */
+  function relax() {
+    index = -1;
+    items.forEach(function (item) {
+      item.classList.remove('is-open');
+      tab(item).setAttribute('aria-expanded', 'true');
+    });
+    scroll.style.removeProperty('--scroll-room');
+  }
 
+  /* Phones. Sheets only pin if the whole of the tallest one can be seen at
+     once, or its last lines would be covered before you got to them. A wordy
+     one gives up some of its drawing first, down to VIEW_MIN px. */
+  var VIEW_MIN = 110;
+  function stack() {
+    relax();
+    live = false;
+    scroll.classList.remove('is-live', 'is-flow');
+    scroll.classList.add('is-stack');
+    scroll.style.removeProperty('--card-h');
+    scroll.style.setProperty('--n', items.length);
+    items.forEach(function (item, i) { item.style.setProperty('--i', i); item.style.removeProperty('--view-h'); });
+
+    var last = parseFloat(getComputedStyle(items[items.length - 1]).top) || 0;
+    var space = smallScreen() - rollHeight() - 4 - last;
+    items.forEach(function (item) {
+      var over = item.offsetHeight - space, view = item.querySelector('.view, .reel');
+      if (over > 0 && view && view.offsetHeight - over >= VIEW_MIN) item.style.setProperty('--view-h', Math.floor(view.offsetHeight - over) + 'px');
+    });
+    var tallest = items.reduce(function (max, item) { return Math.max(max, item.offsetHeight); }, 0);
+    if (tallest > space) {
+      items.forEach(function (item) { item.style.removeProperty('--view-h'); });
+      scroll.classList.remove('is-stack');
+      scroll.classList.add('is-flow');
+    } else scroll.style.setProperty('--card-h', tallest + 'px');
+  }
+
+  /* The window with a phone browser's bars showing, which is the least of it
+     anyone will see. */
+  function smallScreen() {
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;top:0;visibility:hidden;height:100vh;height:100svh';
+    document.body.appendChild(probe);
+    var h = probe.offsetHeight;
+    probe.remove();
+    return Math.min(h, window.innerHeight);
+  }
+
+  function sync() {
+    if (phone.matches) return stack();
+    scroll.classList.remove('is-stack');
+    items.forEach(function (item) { item.style.removeProperty('--view-h'); });
+
+    /* Measured with the list styled as it would be live, then kept or undone
+       before anything paints. */
+    var was = live, height = 0;
+    if (window.innerWidth > 900) {
+      scroll.classList.remove('is-flow');
+      scroll.classList.add('is-live', 'is-measuring');
+      height = tallestStage();
+    }
+    live = height > 0 && height <= room();
+    scroll.classList.toggle('is-live', live);
+    scroll.classList.toggle('is-flow', !live);
+    void stage.offsetHeight;          // settle it before transitions come back
+    scroll.classList.remove('is-measuring');
     if (!live) return relax();
 
-    /* Pinned at the top, a stage shorter than the window left the rest of it
-       blank for the whole run — on a 1000px window, a third of the screen
-       for five screens of scrolling, which read as the page having ended.
-       Centred in the room below the nav, the leftover splits into a margin
-       above and one below, and the stage reads as the thing being looked at.
-       Centred on its tallest state, so a short panel opening never moves it. */
-    var stageH = tallestStage();
-    top = STICK + Math.max(0, Math.round((window.innerHeight - STICK - stageH) / 2));
+    /* Centred in the room there is, on its tallest state, so a shorter panel
+       opening never moves it. */
+    top = STICK + Math.max(0, Math.round((room() - height) / 2));
     scroll.style.setProperty('--stage-top', top + 'px');
-    /* The stage unsticks once the block's bottom reaches it, after
-       (room - stageHeight) of scrolling. One slot per project, measured
-       against the tallest stage so a shorter panel being open only ever
-       lengthens the last project's turn, never cuts it. */
-    scroll.style.setProperty('--scroll-room', Math.round(
-      stageH + items.length * window.innerHeight * SLOT) + 'px');
-    index = -1;                       // force open() to apply, not early-return
+    scroll.style.setProperty('--scroll-room', Math.round(height + items.length * window.innerHeight * SLOT) + 'px');
+    if (!was) index = -1;             // coming back from cards: apply, don't early-return
     onScroll();
   }
 
   items.forEach(function (item, i) {
-    item.querySelector('.project-tab').addEventListener('click', function () {
-      if (!live) return;              // plain list: the panel is already open
-      open(i, true);
-    });
+    tab(item).addEventListener('click', function () { if (live) open(i, true); });
   });
+
+  /* A link to one project (#project-alarm-clock) takes its turn in the list,
+     whether it is clicked here or followed from another page. */
+  function openHash(hash) {
+    var i = /^#project-/.test(hash) ? items.indexOf(document.getElementById(hash.slice(1))) : -1;
+    if (i < 0) return false;
+    if (live) { open(i, true); return true; }
+    if (!scroll.classList.contains('is-stack')) return false;
+    /* A pinned sheet's own position says where it is stuck, not where it
+       belongs, so count down the pile instead. */
+    var step = items[1].offsetHeight + parseFloat(getComputedStyle(items[0]).marginBottom);
+    window.scrollTo({ top: stage.getBoundingClientRect().top + window.scrollY + i * step - parseFloat(getComputedStyle(items[i]).top), behavior: 'smooth' });
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('a[href^="#project-"]');
+    if (link && openHash(link.hash)) e.preventDefault();
+  });
+  window.addEventListener('load', function () { sync(); openHash(location.hash); });
+
+  if ('IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-seen');
+        seen.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -24% 0px' });
+    items.forEach(function (item) { seen.observe(item); });
+  } else items.forEach(function (item) { item.classList.add('is-seen'); });
 
   window.addEventListener('scroll', function () {
     if (!frame) frame = window.requestAnimationFrame(onScroll);
   }, { passive: true });
 
-  var resizeTimer = null;
+  /* Width only: on a phone the height changes every time the toolbar slides,
+     and none of this depends on it there. */
+  var resizeTimer = null, lastW = window.innerWidth;
   window.addEventListener('resize', function () {
+    if (window.innerWidth === lastW && (window.innerWidth <= 900 || phone.matches)) return;
+    lastW = window.innerWidth;
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(sync, 160);
   }, { passive: true });
 
-  // Images change the panel heights as they land, so measure again after.
-  window.addEventListener('load', sync);
+  // Lettering changes the panel heights as it lands, so measure again after.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
   sync();
+})();
+
+/* ============================================================
+   The name's dimension line — a real measurement, kept true as
+   the window changes.
+   ============================================================ */
+(function initDimension() {
+  var name = document.querySelector('.name h1');
+  var line = document.querySelector('.name-dim');
+  if (!name || !line) return;
+
+  function measure() {
+    var w = name.getBoundingClientRect().width;
+    line.style.width = w + 'px';
+    line.firstElementChild.textContent = Math.round(w) + ' px';
+  }
+  measure();
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(name);
+  // The lettering can land while the tab is in the background, where the
+  // observer waits.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+})();
+
+/* ============================================================
+   Photos — two rows on a wheel
+
+   The figures stay in index.html as a plain grid. This deals them
+   into two rows, upright and wide mixed, on one wide, gently bent
+   wheel, and draws its rim. Roll it with the arrows, a drag or swipe,
+   a sideways scroll, the arrow keys, or by picking a photo at the
+   side. It goes all the way round, and any number of photos fits.
+   ============================================================ */
+(function initWheel() {
+  var gallery = document.querySelector('.gallery');
+  var figures = gallery ? [].slice.call(gallery.querySelectorAll('figure')) : [];
+  if (figures.length < 3 || !window.requestAnimationFrame) return;
+
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EYE = 1500;                  // px, the same as `perspective` in style.css
+  var BEND = 5;                    // degrees a photo has turned by the edge: 0.1 is flat, 60 a tight drum
+  var rad = Math.PI / 180;
+  var photos = figures.map(function (el) { return { el: el, row: 0, w: 0, s: 0 }; });
+  var R = 2000, span = 0, step = 500, rimY = 300, reach = 700;   // px: radius, once round, one press of an arrow, half of what shows
+  var fade = 100, at = 0, to = 0, last = 0, frame = 0, near = false;
+
+  function button(side, label) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'wheel-btn wheel-' + side; b.setAttribute('aria-label', label);
+    b.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-chev"></use></svg>';
+    return b;
+  }
+  var wheel = document.createElement('div');
+  var prev = button('prev', 'Previous photos'), next = button('next', 'More photos');
+  wheel.className = 'wheel';
+  wheel.setAttribute('role', 'group'); wheel.setAttribute('aria-label', 'Photos');
+  gallery.parentNode.insertBefore(wheel, gallery);
+  [prev, gallery, next].forEach(function (el) { wheel.appendChild(el); });
+  gallery.classList.add('is-wheel');
+  var rim = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  rim.setAttribute('class', 'wheel-rim'); rim.setAttribute('aria-hidden', 'true');
+  rim.innerHTML = '<path class="o"/><path class="v"/>';
+  gallery.insertBefore(rim, gallery.firstChild);
+
+  /* Each photo joins whichever row is shorter so far. Then the shorter row
+     opens its gaps a little, so that both close up at the same point. */
+  function measure() {
+    var h = figures[0].querySelector('img').offsetHeight, half = gallery.clientWidth / 2;
+    var ends = [0, 0], many = [0, 0], was = span;
+    photos.forEach(function (p) {
+      p.w = p.el.offsetWidth;
+      p.row = ends[0] <= ends[1] + 1 ? 0 : 1;
+      p.nth = many[p.row]++;
+      p.s = ends[p.row] + p.w / 2;
+      ends[p.row] += p.w + h * 0.17;
+    });
+    span = Math.max(ends[0], ends[1]);
+    photos.forEach(function (p) {
+      p.s += p.nth * (span - ends[p.row]) / many[p.row];
+      p.el.style.gridRow = p.row + 1;
+    });
+    R = half / Math.sin(BEND * rad);
+    step = half * 1.3;
+    reach = Math.max(half, window.innerWidth / 2) * 1.12;    // tablets run past the column to the paper's edge
+    fade = h * 0.4;
+    rimY = gallery.offsetHeight / 2 - 12;
+    at = to = was ? to * span / was : photos[0].s;
+    draw();
+  }
+
+  /* How far round a photo is from the front, the short way. */
+  function off(p, from) { var d = (p.s - from) % span; return d > span / 2 ? d - span : d < -span / 2 ? d + span : d; }
+
+  /* Where a point on the rim lands on screen, x px round from the front, by the same sums as the CSS. */
+  function spot(x, y) {
+    var s = EYE / (EYE + R * (1 - Math.cos(x / R)));
+    return (R * Math.sin(x / R) * s).toFixed(1) + ' ' + (y * s).toFixed(1);
+  }
+
+  function draw() {
+    photos.forEach(function (p) {
+      var d = off(p, at), a = d / R, css = p.el.style;
+      /* Shown while any of it is in the window. With only a few photos, it fades before it has to jump sides. */
+      var seen = Math.abs(d) - p.w / 2 > reach ? 0 : Math.max(0, Math.min(1, ((span - p.w) / 2 - Math.abs(d)) / fade));
+      css.visibility = seen ? 'visible' : 'hidden';
+      if (seen) {
+        css.transform = 'translate3d(' + (R * Math.sin(a)).toFixed(2) + 'px,0,' + (R * (Math.cos(a) - 1)).toFixed(2) + 'px) rotateY(' + (a / rad).toFixed(2) + 'deg)';
+        css.opacity = seen.toFixed(3);
+      }
+      /* Fetch a few photos ahead of the turn, so none swings round blank. */
+      if (near && !p.fetched && Math.abs(d) < reach + step) { p.fetched = true; p.el.querySelector('img').loading = 'eager'; }
+    });
+
+    /* Two hoops top and bottom, notched so that you can see them turn. */
+    var hoops = '', marks = '', i, k;
+    [-1, 1].forEach(function (side) {
+      [0, 9].forEach(function (out) {
+        for (i = -12; i <= 12; i++) hoops += (i === -12 ? 'M' : 'L') + spot(i / 12 * reach, side * (rimY + out));
+      });
+      for (k = Math.ceil((at - reach) / 48); k * 48 <= at + reach; k++) {
+        marks += 'M' + spot(k * 48 - at, side * rimY) + 'L' + spot(k * 48 - at, side * (rimY + (k % 6 ? 5 : 9)));
+      }
+    });
+    rim.children[0].setAttribute('d', hoops);
+    rim.children[1].setAttribute('d', marks);
+  }
+
+  function run(t) {
+    var dt = last ? Math.min(50, t - last) / 1000 : 0.016;
+    last = t;
+    at += (to - at) * (1 - Math.exp(-dt * 6));
+    if (Math.abs(to - at) < 0.3) { at = to; frame = last = 0; return draw(); }
+    draw();
+    frame = window.requestAnimationFrame(run);
+  }
+  function turn(target) {
+    to = target;
+    if (still) { at = to; return draw(); }
+    if (!frame) frame = window.requestAnimationFrame(run);
+  }
+
+  prev.addEventListener('click', function () { turn(to - step); });
+  next.addEventListener('click', function () { turn(to + step); });
+  wheel.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    turn(to + (e.key === 'ArrowRight' ? step : -step));
+  });
+
+  /* Dragging. Up and down is left to the page (touch-action), so a thumb
+     scrolling past does not catch on it. Let go mid-swipe and it rolls on. */
+  var held = null, moved = false;
+  gallery.addEventListener('pointerdown', function (e) {
+    if (e.button || !e.isPrimary) return;
+    held = { id: e.pointerId, x: e.clientX, from: at, v: 0, px: e.clientX, t: e.timeStamp }; moved = false;
+  });
+  gallery.addEventListener('pointermove', function (e) {
+    if (!held || e.pointerId !== held.id) return;
+    var dx = e.clientX - held.x;
+    if (!moved) {
+      if (Math.abs(dx) < 6) return;
+      moved = true; held.x = e.clientX; held.from = at; dx = 0;
+      gallery.setPointerCapture(held.id); gallery.classList.add('is-held');
+      window.cancelAnimationFrame(frame); frame = last = 0;
+    }
+    if (e.timeStamp > held.t) held.v = 0.6 * held.v + 0.4 * (e.clientX - held.px) / (e.timeStamp - held.t);
+    held.px = e.clientX; held.t = e.timeStamp;
+    at = to = held.from - dx;
+    draw();
+  });
+  function release(e) {
+    if (!held || e.pointerId !== held.id) return;
+    var flick = e.type === 'pointerup' && e.timeStamp - held.t < 80 ? held.v * 320 : 0;
+    held = null; gallery.classList.remove('is-held');
+    if (moved) turn(at - Math.max(-1.6 * step, Math.min(1.6 * step, flick)));
+  }
+  gallery.addEventListener('pointerup', release);
+  gallery.addEventListener('pointercancel', release);
+  gallery.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  gallery.addEventListener('click', function (e) {
+    var el = e.target.closest('figure'), p = photos[figures.indexOf(el)];
+    if (!moved && p) turn(to + off(p, to));
+  });
+
+  gallery.addEventListener('wheel', function (e) {
+    var dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+    if (!dx || (!e.shiftKey && Math.abs(dx) <= Math.abs(e.deltaY))) return;
+    e.preventDefault();
+    turn(to + dx * (e.deltaMode ? 16 : 1));
+  }, { passive: false });
+
+  measure();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (seen, io) {
+      if (seen[seen.length - 1].isIntersecting) { near = true; io.disconnect(); draw(); }
+    }, { rootMargin: '150% 0px' }).observe(wheel);
+  } else near = true;
+  window.addEventListener('resize', measure, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 })();
 
 /* ============================================================
@@ -569,7 +789,6 @@ clearTimeout(window.revealFailsafe);
     var link = document.createElement('a');
     link.className = 'contact-mail is-revealed';
     link.href = 'mailto:' + address;
-    link.innerHTML = button.querySelector('svg').outerHTML;
     var text = document.createElement('span');
     text.textContent = address;
     link.appendChild(text);
@@ -579,54 +798,4 @@ clearTimeout(window.revealFailsafe);
     // next Enter sends the email rather than starting from the top.
     link.focus({ preventScroll: true });
   });
-})();
-
-/* ============================================================
-   Scroll-triggered reveal
-   ============================================================ */
-(function initReveal() {
-  var items = document.querySelectorAll('.fade-in');
-  if (!items.length) return;
-
-  if (!('IntersectionObserver' in window)) {
-    items.forEach(function (el) { el.classList.add('visible'); });
-    return;
-  }
-
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-  items.forEach(function (el) { observer.observe(el); });
-
-  /* Landing on a fragment — a shared #contact link, or a reload after
-     clicking one — puts the page mid-document before the observer has
-     evaluated anything, and loading index.html#contact renders a blank
-     page: every section sits at opacity 0 with nothing to bring it back.
-     The failsafe in <head> cannot help, because script.js has by then
-     already cleared it.
-
-     So sweep whatever is on screen and reveal it directly, rather than
-     trusting the observer to have caught it. Cheap, idempotent, and it
-     turns the worst case from "the page is empty" into "one section
-     appeared without its animation". */
-  function sweep() {
-    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-    items.forEach(function (el) {
-      if (el.classList.contains('visible')) return;
-      var r = el.getBoundingClientRect();
-      if (r.top < vh && r.bottom > 0) {
-        el.classList.add('visible');
-        observer.unobserve(el);
-      }
-    });
-  }
-
-  window.addEventListener('load', sweep);
-  window.setTimeout(sweep, 1200);
-  sweep();
 })();

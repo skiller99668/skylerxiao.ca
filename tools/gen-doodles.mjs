@@ -296,13 +296,15 @@ const SIZE = [52, 168];
 const SIZE_BIAS = 1.9;    // >1 skews toward the small end
 const SPIN = [0.30, 0.60]; // deg per px — ~45deg per 100px wheel notch
 
-/* A few marks get a highlighter swipe under them. Kept to a small share on
-   purpose — colour on every one would read as a palette rather than as
-   someone having reached for a marker on the way past. Drawn from the same
-   brush tokens the text highlights use, so the two are obviously one hand. */
+/* A few marks get a swipe rubbed under them. Kept to a small share on
+   purpose — one under every mark would read as a pattern rather than as
+   someone having gone back over a few on the way past.
+
+   The swipes used to take a colour each, and the draw that picked it is
+   still made (BRUSH_DRAW): dropping it would shift every random number after
+   it, and every mark on the page would move. */
 const HL_SHARE = 0.34;
-const BRUSHES = ['--wash', '--brush-waive', '--brush-subly',
-                 '--brush-clock', '--brush-tex', '--brush-mcgill'];
+const BRUSH_DRAW = (r) => Math.floor(r() * 6);
 
 /* Not every mark stays out in the margin. A few straddle the column's edge,
    passing under the text, and a few sit wholly behind it — the page is one
@@ -366,7 +368,7 @@ function placements(seed, perSide) {
       const hl = rand() < HL_SHARE;
       out.push({
         side, shape, size, bleeds,
-        brush: hl ? BRUSHES[Math.floor(rand() * BRUSHES.length)] : null,
+        lit: hl && BRUSH_DRAW(rand) >= 0,
         f: Math.round(f * 100) / 100,
         top: Math.round(top * 10) / 10,
         tilt: Math.round(rand() * 60 - 30),
@@ -398,7 +400,7 @@ function placements(seed, perSide) {
     out.push({
       side: looseRand() < 0.5 ? 'right' : 'left',
       shape, size, bleeds: false, under: true,
-      brush: hl ? BRUSHES[Math.floor(looseRand() * BRUSHES.length)] : null,
+      lit: hl && BRUSH_DRAW(looseRand) >= 0,
       f: 0,
       // One per stretch of the page, jittered across the whole stretch: a
       // free draw for six put four in the bottom fifth, a cluster of its own.
@@ -437,15 +439,11 @@ if (process.argv.includes('--place')) {
     `--tilt: ${pad(p.tilt, 3)}deg; --spin: ${pad(p.spin.toFixed(2), 5)};` +
     (p.tuck ? ` --tuck: ${pad(p.tuck, 3)}px;` : '') + ' }'
   ).join('\n'));
-  const lit = list.filter((p) => p.brush);
-  console.log(`\n/* The ${lit.length} marks someone went over with a highlighter. */`);
-  console.log(lit.map((p) =>
-    `.doodle--${idx(p.n)} { --brush: var(${p.brush}); }`).join('\n'));
 
   console.log('\n<!-- ── HTML: paste over the .doodles children ── -->');
   console.log(list.map((p) =>
-    `  <svg class="doodle doodle--${idx(p.n)}${p.brush ? ' doodle--lit' : ''}${p.under ? ' doodle--under' : ''}" viewBox="0 0 100 100">` +
-    (p.brush ? '<use class="hl" href="#d-swipe"></use>' : '') +
+    `  <svg class="doodle doodle--${idx(p.n)}${p.lit ? ' doodle--lit' : ''}${p.under ? ' doodle--under' : ''}" viewBox="0 0 100 100">` +
+    (p.lit ? '<use class="hl" href="#d-swipe"></use>' : '') +
     [1, 2, 3].map((f) => `<use class="frame frame-${f}" href="#${p.shape}"></use>`).join('') +
     `</svg>`
   ).join('\n'));

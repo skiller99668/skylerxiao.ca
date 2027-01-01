@@ -1,19 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SnapTeX — Skyler Xiao</title>
   <meta name="description" content="Scrolling screenshots and LaTeX turned into readable Unicode.">
   <link rel="canonical" href="https://skylerxiao.ca/projects/snaptex/">
-  <meta name="theme-color" content="#FBFBF9">
-
-  <script>
-    document.documentElement.className = 'js';
-    window.revealFailsafe = setTimeout(function () {
-      document.documentElement.className = 'no-js';
-    }, 4000);
-  </script>
+  <meta name="theme-color" content="#17395d">
 
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://skylerxiao.ca/projects/snaptex/">
@@ -26,9 +19,10 @@
   <link rel="icon" href="../../favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Short+Stack&display=swap" rel="stylesheet">
   <!-- Relative so the page works served AND opened from disk. -->
   <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../phone.css" media="(max-width: 720px), (max-height: 500px) and (pointer: coarse)">
 </head>
 <body>
 
@@ -44,9 +38,12 @@
   </symbol>
 </svg>
 
-<nav class="nav">
+<div class="sheet">
+<div class="border" aria-hidden="true"></div>
+
+<nav class="nav nav--case">
   <div class="wrap">
-    <a href="../../" class="nav-sig">SX</a>
+    <a href="../../" class="nav-sig">S. Xiao</a>
     <div class="nav-links">
       <a href="../../#projects" class="nav-link">All projects</a>
       <a href="../../#contact" class="nav-link">Contact</a>
@@ -55,17 +52,19 @@
 </nav>
 
 <main>
-  <article class="case" style="--brush: var(--brush-tex)">
+  <article class="case">
+    <div class="scatter" aria-hidden="true">
+      <div class="dd dd--wide" data-doodle="cycloid" style="--x:calc(100% - 270px); --y:90px; --s:234px; --r:-11deg"></div>
+      <div class="dd dd--wide" data-doodle="sine" style="--x:calc(100% - 184px); --y:78%; --s:176px; --r:8deg"></div>
+    </div>
     <div class="wrap">
       <a class="case-back" href="../../#projects"><svg class="icon"><use href="#i-back"></use></svg>Back to projects</a>
 
-      <p class="case-eyebrow">2024 &middot; Chrome extension</p>
-      <h1><span class="mark">SnapTeX</span></h1>
+      <h1>SnapTeX</h1>
       <p class="case-tagline">Scrolling screenshots and LaTeX turned into readable Unicode.</p>
-      
 
       <figure class="case-shot">
-        <img src="../../img/previews/snaptex.jpg" alt="SnapTeX interface" width="800" height="500">
+        <div data-view="snaptex" role="img" aria-label="A scrolling page goes through the parser and comes out as paste-ready Unicode, collected in a bag"></div>
       </figure>
 
       <div class="case-grid">
@@ -75,23 +74,27 @@
         </div>
         <aside class="case-meta">
           <div>
+            <h2>When</h2>
+            <p>2024 &middot; Chrome extension</p>
+          </div>
+          <div>
             <h2>Role</h2>
             <p>Solo</p>
           </div>
           <div>
             <h2>Built with</h2>
             <div class="tags">
+              <span class="tag">LaTeX to Unicode</span>
+              <span class="tag">Scrolling screenshots</span>
               <span class="tag">JavaScript</span>
               <span class="tag">Chrome Extensions API</span>
               <span class="tag">MathJax</span>
-              <span class="tag">RegEx</span>
             </div>
           </div>
         </aside>
       </div>
 
       <div class="btn-row case-actions">
-        
         <a class="btn btn--primary" href="https://github.com/skiller99668/SnapTeX" target="_blank" rel="noopener"><svg class="icon icon--solid"><use href="#i-github"></use></svg>View the code</a>
       </div>
     </div>
@@ -99,12 +102,21 @@
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">
-    <span>Built by hand — HTML, CSS &amp; JavaScript</span>
-    <span>&copy; 2026 Skyler Xiao</span>
-  </div>
+  <!-- A drawing title block: the labelled box every sheet carries in its
+       bottom-right corner. Fields, not decoration — each cell is true. -->
+  <dl class="title-block">
+    <div class="tb-title"><dt>Title</dt><dd>SnapTeX — Case study</dd></div>
+    <div><dt>Drawn by</dt><dd>S. Xiao</dd></div>
+    <div><dt>Date</dt><dd>2026</dd></div>
+    <div><dt>Scale</dt><dd>NTS</dd></div>
+    <div class="tb-wide"><dt>Method</dt><dd>Built by hand — HTML, CSS &amp; JavaScript</dd></div>
+    <div><dt>Rights</dt><dd>&copy; 2026 Skyler Xiao</dd></div>
+  </dl>
 </footer>
+</div>
 
+<script src="../../drawings.js"></script>
+<script src="../../roll.js"></script>
 <script src="../../script.js"></script>
 </body>
 </html>

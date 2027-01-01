@@ -5,8 +5,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#FBFBF9",
-  "background_color": "#FBFBF9",
+  "theme_color": "#17395d",
+  "background_color": "#17395d",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

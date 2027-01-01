@@ -38,7 +38,6 @@ html { scroll-padding: calc(var(--bar) + 8px) 0 calc(var(--roll) + 10px); }
 .section { padding: 26px 0 70px; }
 .head { margin-bottom: 24px; font-size: 1.7rem; }
 .head-row { position: relative; }
-.aside { display: block; width: fit-content; margin: -12px 0 16px; font-size: 15px; }
 
 /* ── Nav: five links, all in reach ───────────────────────── */
 .nav { margin: 0; border-bottom-width: 1px; box-shadow: 0 3px 0 var(--paper), 0 4px 0 rgba(236, 232, 217, .28); }
@@ -101,6 +100,11 @@ html { scroll-padding: calc(var(--bar) + 8px) 0 calc(var(--roll) + 10px); }
 .project-tab-h { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 16px 6px; }
 .project-tab-h::after { content: counter(sheet); flex: none; font: 14px var(--letter); color: var(--ink-3); }
 .project-tab { width: auto; padding: 0; font-size: clamp(16px, 4.7vw, 21px); }
+.win { margin-right: auto; }
+.win::before { content: ""; position: absolute; inset: -12px -8px; }      /* easier to tap */
+.win-tip { left: 0; top: calc(100% + 9px); translate: 0 -4px; width: max-content; max-width: calc(100vw - 118px); white-space: normal; line-height: 1.35; text-align: left; }          /* underneath: there is no room beside it */
+.win-tip::before { left: 16px; right: auto; top: -10px; width: 0; height: 10px; border: 0; border-left: 1px solid var(--ink); }
+.win:is(:hover, :focus) .win-tip { translate: 0 0; }
 .project-panel { order: 1; flex: 1; display: flex; }
 .project-panel-in { flex: 1; grid-template: minmax(var(--view-h), 1fr) auto / minmax(0, 1fr); gap: 8px; padding: 0 16px 12px; }
 .view, .project .reel { position: relative; align-self: stretch; min-height: var(--view-h); }    /* takes up any slack in a short sheet */
@@ -157,9 +161,14 @@ html { scroll-padding: calc(var(--bar) + 8px) 0 calc(var(--roll) + 10px); }
 .gallery figcaption { margin-top: 10px; font-size: 15px; }
 
 /* ── Contact and title block ──────────────────────────────── */
-.contact-mail { height: 68px; font-size: 18px; }
-.contact-profiles { margin-top: 12px; }
-.profile { font-size: 17px; }
+.signoff > :is(.so-title, .so-mail) { grid-column: 1 / -1; }
+.signoff > .so-sign { grid-column: span 4; }
+.signoff > :is(.so-small, .profile) { grid-column: span 2; }
+.so-scale { display: none; }
+.so-sign, .so-sheet { order: -1; }
+.so-title { order: -2; }
+.contact-mail { height: 60px; font-size: 18px; }
+.contact-mail.is-revealed span { padding-inline: 4px; }
 .site-footer { padding: 0; }                     /* case studies; the homepage ends on Connect */
 .title-block { width: 100%; margin: 0; border-width: 1.5px 0 0; }
 .title-block > div { padding-left: var(--pad); }
